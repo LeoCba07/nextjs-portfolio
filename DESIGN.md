@@ -48,7 +48,8 @@ Three motion patterns, all `ease-out`, all reduced-motion-aware.
 - **Browser frame** — `BrowserCarousel` in Projects: traffic-light dots + a faux URL bar that auto-derives from the project title (`alt.toLowerCase().replace(/\s+/g, '-') + '.app'`). Wraps desktop screenshots in 16:9.
 - **Phone frame + deck** — `PhoneFrame` (single phone, ~160px wide on desktop) and `PhoneDeck` (three phones fanned out, click to expand). Always exactly three screens per mobile project for visual parity across cards; if more raw assets exist, pick three for the deck and leave the rest unreferenced.
 - **leo.json card** — identity block in About, styled as a code-editor file: title bar with traffic-light dots and `leo.json` filename, profile photo below as `// profile.jpeg`, then a JSON object with `name`, `location`, `status`, `languages`, `hobby` — gold keys, emerald string values, gray punctuation.
-- **Education card** — period as gold uppercase mono label on the left (or above on mobile), degree + school + summary on the right. Flat — no nested cards.
+- **Timeline card** (`Timeline.tsx`, used by Experience and Education) — square logo chip on the left with a small country flag on its corner, then period as gold uppercase mono label, title, organization · place, and summary. Summaries can link to project cards by anchor (`#calibrar`). When one card covers several employers (Hospitality in Japan), the chip becomes a 2×2 grid of their logos on white quarters, like an app folder; keep the logo with the most empty space in its bottom-right corner, where the flag sits. Flat — no nested cards.
+- **Project links** — one solid gold primary (Website), outlined secondaries (Google Play, Code) with a nudging ↗ arrow, and a muted mono "Private repo" note when there is no public code. Each project title carries its real app icon.
 - **Tech chip** — small `bg-white/5 border border-white/10 rounded-lg` chip with icon + label. Used in both the About marquee rows and the per-project stack list.
 
 ## Voice conventions in UI
@@ -56,7 +57,7 @@ Three motion patterns, all `ease-out`, all reduced-motion-aware.
 - Wordmark `LT_` with blinking underscore — used in navbar and footer. The underscore is gold.
 - Terminal prompts `$ whoami` (Hero), `$ ping <email>` (Contact). Lowercase, present-tense, no period.
 - JSON-style keys in `leo.json`. Real-looking object syntax.
-- Section names in the ✦ chip are conversational labels ("About Me", "My Work", "Where I Learned", "Connect with me"), not utility nouns.
+- Section names in the ✦ chip are conversational labels ("About Me", "Where I Work", "My Work", "Where I Learned", "Connect with me"), not utility nouns.
 
 ## Anti-patterns to avoid
 

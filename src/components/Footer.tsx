@@ -3,7 +3,7 @@ import { Github, Linkedin } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { GITHUB_URL, LINKEDIN_URL } from '@/lib/constants'
 
-const FOOTER_LINKS = ['about', 'projects', 'education', 'contact'] as const
+const FOOTER_LINKS = ['about', 'experience', 'projects', 'education', 'contact'] as const
 
 export default function Footer() {
   const { t } = useLanguage()

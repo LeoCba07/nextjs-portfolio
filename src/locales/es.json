@@ -1,6 +1,7 @@
 {
   "nav": {
     "about": "Sobre mí",
+    "experience": "Experiencia",
     "education": "Educación",
     "projects": "Proyectos",
     "contact": "Contacto",
@@ -44,19 +45,72 @@
       {
         "logo": "/images/logo-utn-small.jpg",
         "logoTheme": "light",
-        "degree": "Tecnicatura Universitaria en Programación",
-        "school": "Universidad Tecnológica Nacional",
-        "place": "Argentina",
+        "flag": "ar",
         "period": "May 2026 - Actualidad",
+        "title": "Tecnicatura Universitaria en Programación",
+        "org": "Universidad Tecnológica Nacional",
+        "place": "Argentina",
         "summary": "Carrera de dos años (1.375 horas) que curso en paralelo con mi trabajo: Programación I–IV, Bases de Datos I–II, Arquitectura y Sistemas Operativos, Gestión de Desarrollo de Software y Probabilidad y Estadística. Le suma base académica a lo que ya desarrollo y testeo en producción."
       },
       {
         "logo": "/images/logo-lewagon.svg",
-        "degree": "Bootcamp de Desarrollo de Software con IA",
-        "school": "Le Wagon Tokio",
-        "place": "Japón",
+        "flag": "jp",
         "period": "Oct 2025 - Dic 2025",
+        "title": "Bootcamp de Desarrollo de Software con IA",
+        "org": "Le Wagon Tokio",
+        "place": "Japón",
         "summary": "Programa intensivo full stack de 9 semanas en Tokio: Ruby on Rails, JavaScript, bases de datos relacionales, APIs REST e integración con LLMs. Pair programming, revisión de código y aprendizaje por proyectos desde el primer día. Las últimas dos semanas fueron un proyecto final en equipo, [Nihongo Hero](https://github.com/LeoCba07/Nihongo-Hero), una app web pensada para celular, donde fui el que más aportó en un equipo de cuatro."
+      }
+    ]
+  },
+  "experience": {
+    "badge": "Dónde trabajo",
+    "title": "Experiencia",
+    "items": [
+      {
+        "logo": "/images/experience/jlrt.svg",
+        "flag": "ar",
+        "period": "Abr 2026 - Actualidad",
+        "title": "Cofundador y desarrollador",
+        "org": "JLRT Software",
+        "orgUrl": "https://jlrt-software.com.ar",
+        "place": "Oncativo, Argentina",
+        "summary": "Una pequeña empresa de software en Córdoba que hace los sistemas con los que trabajan nuestros clientes. Diseño interfaces y desarrollo front ends, desde [Calibr.ar](#calibrar), un sistema de gestión para talleres, hasta [Agile](#agile), un punto de venta que sigue cobrando sin internet, y hago las pruebas antes de cada lanzamiento."
+      },
+      {
+        "logo": "/images/experience/communities-tech.png",
+        "flag": "us",
+        "period": "Nov 2026 - Actualidad",
+        "title": "QA Specialist y desarrollador full stack",
+        "org": "Communities.Tech",
+        "place": "Remoto · Estados Unidos",
+        "summary": "Único QA del equipo de producto de una plataforma de CRM, ATS y payroll que usa una empresa de staffing de Estados Unidos: regresiones end-to-end, pruebas de API en Postman, chequeos SQL de solo lectura y pruebas de cada pull request en su propio entorno. Además, trabajo como desarrollador full stack en un producto nuevo, aparte."
+      },
+      {
+        "logos": [
+          {
+            "src": "/images/experience/hyatt-wordmark.svg",
+            "name": "Hyatt"
+          },
+          {
+            "src": "/images/experience/nova.png",
+            "name": "NOVA"
+          },
+          {
+            "src": "/images/experience/okinawa-uds.png",
+            "name": "Okinawa UDS"
+          },
+          {
+            "src": "/images/experience/tokyo-american-club.svg",
+            "name": "Tokyo American Club"
+          }
+        ],
+        "flag": "jp",
+        "period": "2022 - Oct 2025",
+        "title": "Hotelería en Japón",
+        "org": "Hyatt Centric Ginza, Tokyo American Club, Okinawa UDS, NOVA",
+        "place": "Tokio y Okinawa, Japón",
+        "summary": "Trabajos de atención al público en Tokio y Okinawa, en japonés e inglés. El último fue en una recepción con mucho movimiento en Ginza, donde también era la primera línea ante los problemas con los sistemas del hotel antes de pasarlos a IT."
       }
     ]
   },
@@ -83,7 +137,8 @@
         "title": "Agile",
         "description": "Punto de venta para kioscos que sigue cobrando aunque se corte internet, con dos cajas, ventas mayoristas y los números del kiosco en el celular del dueño. Lo hicimos en JLRT Software: desarrollé gran parte del panel de administración y de la caja, e hice las pruebas por escenarios antes de cada lanzamiento."
       }
-    ]
+    ],
+    "privateRepo": "Repo privado"
   },
   "contact": {
     "badge": "Conectemos",
