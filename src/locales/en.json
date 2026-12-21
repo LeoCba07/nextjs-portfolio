@@ -1,6 +1,7 @@
 {
   "nav": {
     "about": "About",
+    "experience": "Experience",
     "education": "Education",
     "projects": "Projects",
     "contact": "Contact",
@@ -44,19 +45,72 @@
       {
         "logo": "/images/logo-utn-small.jpg",
         "logoTheme": "light",
-        "degree": "University Technical Degree in Programming",
-        "school": "Universidad Tecnológica Nacional",
-        "place": "Argentina",
+        "flag": "ar",
         "period": "May 2026 - Current",
+        "title": "University Technical Degree in Programming",
+        "org": "Universidad Tecnológica Nacional",
+        "place": "Argentina",
         "summary": "Two-year program (1,375 hours) taken alongside my work: Programming I–IV, Databases I–II, Systems Architecture & Operating Systems, Software Development Management and Statistics. Adds academic grounding to what I already build and test in production."
       },
       {
         "logo": "/images/logo-lewagon.svg",
-        "degree": "AI Software Development Bootcamp",
-        "school": "Le Wagon Tokyo",
-        "place": "Japan",
+        "flag": "jp",
         "period": "Oct 2025 - Dec 2025",
+        "title": "AI Software Development Bootcamp",
+        "org": "Le Wagon Tokyo",
+        "place": "Japan",
         "summary": "Intensive 9-week full-stack program in Tokyo, covering Ruby on Rails, JavaScript, relational databases, REST APIs, and LLM integration. Pair programming, code reviews, and project-based learning from day one. The final two weeks were a team-built capstone, [Nihongo Hero](https://github.com/LeoCba07/Nihongo-Hero), a mobile-first web app where I was the largest contributor on a four-person team."
+      }
+    ]
+  },
+  "experience": {
+    "badge": "Where I Work",
+    "title": "Experience",
+    "items": [
+      {
+        "logo": "/images/experience/jlrt.svg",
+        "flag": "ar",
+        "period": "Apr 2026 - Current",
+        "title": "Co-founder & Developer",
+        "org": "JLRT Software",
+        "orgUrl": "https://jlrt-software.com.ar",
+        "place": "Oncativo, Argentina",
+        "summary": "A small software company in Córdoba that builds the systems our clients run their businesses on. I design interfaces and build front ends, from [Calibr.ar](#calibrar), a workshop management SaaS, to [Agile](#agile), a point of sale that keeps selling offline, and I run the test sessions before each release."
+      },
+      {
+        "logo": "/images/experience/communities-tech.png",
+        "flag": "us",
+        "period": "Nov 2026 - Current",
+        "title": "QA Specialist & Full Stack Developer",
+        "org": "Communities.Tech",
+        "place": "Remote · United States",
+        "summary": "Sole QA on the product team of a CRM, ATS and payroll platform used by a US staffing company: end-to-end regression, API tests in Postman, read-only SQL checks, and testing each pull request in its own environment. I also work as a full stack developer on a separate, new product."
+      },
+      {
+        "logos": [
+          {
+            "src": "/images/experience/hyatt-wordmark.svg",
+            "name": "Hyatt"
+          },
+          {
+            "src": "/images/experience/nova.png",
+            "name": "NOVA"
+          },
+          {
+            "src": "/images/experience/okinawa-uds.png",
+            "name": "Okinawa UDS"
+          },
+          {
+            "src": "/images/experience/tokyo-american-club.svg",
+            "name": "Tokyo American Club"
+          }
+        ],
+        "flag": "jp",
+        "period": "2022 - Oct 2025",
+        "title": "Hospitality in Japan",
+        "org": "Hyatt Centric Ginza, Tokyo American Club, Okinawa UDS, NOVA",
+        "place": "Tokyo & Okinawa, Japan",
+        "summary": "Customer-facing jobs in Tokyo and Okinawa, in Japanese and English. The last one was a high-volume front desk in Ginza, where I was also the first line for problems with the hotel systems before they went to IT."
       }
     ]
   },
@@ -83,7 +137,8 @@
         "title": "Agile",
         "description": "Point-of-sale system for Argentine kiosks that keeps selling when the internet drops, with two tills, wholesale orders and the shop's numbers on the owner's phone. Built at JLRT Software: I built much of the admin app and the till, and ran the scenario-based test sessions before releases."
       }
-    ]
+    ],
+    "privateRepo": "Private repo"
   },
   "contact": {
     "badge": "Connect with me",

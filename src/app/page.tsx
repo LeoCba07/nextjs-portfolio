@@ -1,7 +1,7 @@
 import Navbar from '@/components/Navbar'
 import Hero from '@/components/Hero'
 import About from '@/components/About'
-import Education from '@/components/Education'
+import TimelineSection from '@/components/Timeline'
 import Projects from '@/components/Projects'
 import Contact from '@/components/Contact'
 import Footer from '@/components/Footer'
@@ -14,8 +14,9 @@ export default function Home() {
       <Navbar />
       <Hero />
       <About />
+      <TimelineSection id="experience" />
       <Projects />
-      <Education />
+      <TimelineSection id="education" />
       <Contact />
       <Footer />
     </main>

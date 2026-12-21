@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { Menu, X } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
 
-const LINK_KEYS = ['about', 'projects', 'education', 'contact'] as const
+const LINK_KEYS = ['about', 'experience', 'projects', 'education', 'contact'] as const
 
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState('')
@@ -63,12 +63,12 @@ export default function Navbar() {
         </a>
 
         {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden md:flex items-center gap-5 lg:gap-8">
           {LINK_KEYS.map((key) => (
             <a
               key={key}
               href={`#${key}`}
-              className={`relative font-medium transition-colors duration-300 ${
+              className={`relative whitespace-nowrap font-medium transition-colors duration-300 ${
                 activeSection === key
                   ? 'text-white'
                   : 'text-gray-400 hover:text-white'

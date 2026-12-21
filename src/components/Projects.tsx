@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import Image from 'next/image'
-import { Github, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Github, ArrowUpRight, ChevronLeft, ChevronRight, Lock } from 'lucide-react'
 import { useScrollAnimation } from '@/hooks/useScrollAnimation'
 import { useLanguage } from '@/context/LanguageContext'
 import { projectImages } from '@/lib/projectImages'
@@ -9,7 +9,11 @@ import { projectImages } from '@/lib/projectImages'
 type Tech = { name: string; icon: string }
 
 interface Project {
+  /** Anchor id for the card (#calibrar), so other sections can link to it. */
+  slug: string
   title: string
+  /** Square app icon shown next to the title. */
+  logo: string
   stack: Tech[]
   github: string | null
   live: string | null
@@ -50,8 +54,8 @@ function PhoneFrame({ src, alt, className = '' }: { src: string; alt: string; cl
 function BrowserCarousel({ images, alt, domain }: { images: string[]; alt: string; domain?: string }) {
   const [current, setCurrent] = useState(0)
 
-  const prev = () => setCurrent((current - 1 + images.length) % images.length)
-  const next = () => setCurrent((current + 1) % images.length)
+  const prev = () => setCurrent((c) => (c - 1 + images.length) % images.length)
+  const next = () => setCurrent((c) => (c + 1) % images.length)
 
   return (
     <div className="relative">
@@ -169,6 +173,32 @@ function TechIcon({ name, icon }: Tech) {
   )
 }
 
+function ProjectLink({
+  href,
+  label,
+  title,
+  children,
+}: {
+  href: string
+  label: string
+  title: string
+  children: React.ReactNode
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${label}: ${title}`}
+      className="group inline-flex items-center gap-2 h-11 px-4 rounded-lg border border-white/10 bg-white/5 text-sm font-medium text-gray-300 hover:text-white hover:border-gold/50 hover:bg-white/10 transition-colors duration-300"
+    >
+      <span className="text-gray-400 group-hover:text-gold transition-colors duration-300">{children}</span>
+      {label}
+      <ArrowUpRight className="w-3.5 h-3.5 text-gray-500 transition-all duration-300 group-hover:text-gold group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+    </a>
+  )
+}
+
 interface ProjectTranslation {
   title: string
   description: string
@@ -181,6 +211,7 @@ function ProjectCard({
   codeLabel,
   liveDemoLabel,
   playStoreLabel,
+  privateRepoLabel,
 }: {
   project: Project
   index: number
@@ -188,13 +219,15 @@ function ProjectCard({
   codeLabel: string
   liveDemoLabel: string
   playStoreLabel: string
+  privateRepoLabel: string
 }) {
   const { ref, isVisible } = useScrollAnimation()
 
   return (
     <div
       ref={ref}
-      className={`bg-white/[0.02] p-6 md:p-10 rounded-2xl border border-white/10 hover:border-gold/30 transition-all duration-1000 ease-out ${
+      id={project.slug}
+      className={`scroll-mt-24 bg-white/[0.02] p-6 md:p-10 rounded-2xl border border-white/10 hover:border-gold/30 transition-all duration-1000 ease-out ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-16'
       }`}
     >
@@ -218,51 +251,51 @@ function ProjectCard({
             project.images.length === 0 ? 'lg:max-w-3xl' : ''
           }`}
         >
-          <h3 className="text-2xl md:text-3xl font-bold text-white mb-4">{translation.title}</h3>
+          <div className="flex items-center gap-4 mb-4">
+            <Image
+              src={project.logo}
+              alt=""
+              width={48}
+              height={48}
+              className="w-11 h-11 md:w-12 md:h-12 rounded-xl flex-shrink-0"
+            />
+            <h3 className="text-2xl md:text-3xl font-bold text-white">{translation.title}</h3>
+          </div>
           <p className="text-gray-400 text-lg leading-relaxed mb-6">{translation.description}</p>
 
-          <div className="flex flex-wrap gap-2 mb-6">
+          <div className="flex flex-wrap gap-2 mb-8">
             {project.stack.map((tech) => (
               <TechIcon key={tech.name} name={tech.name} icon={tech.icon} />
             ))}
           </div>
 
-          <div className="flex flex-wrap gap-4">
-            {project.github && (
-              <a
-                href={project.github}
-                aria-label="GitHub project link"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border border-white/10 hover:border-gold/50 bg-white/5 text-gray-300 hover:text-white px-4 py-2 rounded-lg transition"
-              >
-                <Github className="w-4 h-4" />
-                {codeLabel}
-              </a>
-            )}
+          <div className="flex flex-wrap items-center gap-3">
             {project.live && (
               <a
                 href={project.live}
                 target="_blank"
-                aria-label="Live demo link"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-gold/20 hover:bg-gold/30 text-gold px-4 py-2 rounded-lg transition"
+                aria-label={`${liveDemoLabel}: ${translation.title}`}
+                className="group inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-gold text-ink text-sm font-semibold hover:bg-white transition-colors duration-300"
               >
-                <ExternalLink className="w-4 h-4" />
                 {liveDemoLabel}
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             )}
             {project.playStore && (
-              <a
-                href={project.playStore}
-                target="_blank"
-                aria-label="Google Play Store link"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border border-white/10 hover:border-gold/50 bg-white/5 text-gray-300 hover:text-white px-4 py-2 rounded-lg transition"
-              >
+              <ProjectLink href={project.playStore} label={playStoreLabel} title={translation.title}>
                 <GooglePlayIcon className="w-4 h-4" />
-                {playStoreLabel}
-              </a>
+              </ProjectLink>
+            )}
+            {project.github ? (
+              <ProjectLink href={project.github} label={codeLabel} title={translation.title}>
+                <Github className="w-4 h-4" />
+              </ProjectLink>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 h-11 px-2 text-xs font-mono text-gray-500">
+                <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                {privateRepoLabel}
+              </span>
             )}
           </div>
         </div>
@@ -273,7 +306,9 @@ function ProjectCard({
 
 const projects: Project[] = [
   {
+    slug: 'jidou-navi',
     title: 'Jidou Navi',
+    logo: '/images/projects/logos/jidou-navi.webp',
     stack: [
       { name: 'React Native', icon: '/icons/devicons/react.svg' },
       { name: 'TypeScript', icon: '/icons/devicons/typescript.svg' },
@@ -288,7 +323,9 @@ const projects: Project[] = [
     type: 'mobile',
   },
   {
+    slug: 'el-alto',
     title: 'El Alto',
+    logo: '/images/projects/logos/elalto.webp',
     stack: [
       { name: 'Next.js', icon: '/icons/devicons/nextjs.svg' },
       { name: 'TypeScript', icon: '/icons/devicons/typescript.svg' },
@@ -304,7 +341,9 @@ const projects: Project[] = [
     domain: 'complejoelalto.com.ar',
   },
   {
+    slug: 'calibrar',
     title: 'Calibr.ar',
+    logo: '/images/projects/logos/calibrar.webp',
     stack: [
       { name: 'Next.js', icon: '/icons/devicons/nextjs.svg' },
       { name: 'TypeScript', icon: '/icons/devicons/typescript.svg' },
@@ -320,7 +359,9 @@ const projects: Project[] = [
     domain: 'calibrar.vercel.app',
   },
   {
+    slug: 'agile',
     title: 'Agile',
+    logo: '/images/projects/logos/agile.webp',
     stack: [
       { name: 'Electron', icon: '/icons/devicons/electron.svg' },
       { name: 'React', icon: '/icons/devicons/react.svg' },
@@ -369,6 +410,7 @@ export default function Projects() {
               codeLabel={t('projects.code') as string}
               liveDemoLabel={t('projects.liveDemo') as string}
               playStoreLabel={t('projects.playStore') as string}
+              privateRepoLabel={t('projects.privateRepo') as string}
             />
           ))}
         </div>
