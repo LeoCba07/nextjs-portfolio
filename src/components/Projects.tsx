@@ -308,7 +308,7 @@ const projects: Project[] = [
   {
     slug: 'jidou-navi',
     title: 'Jidou Navi',
-    logo: '/images/projects/logos/jidou-navi.webp',
+    logo: '/images/projects/logos/jidou-navi-pin.webp',
     stack: [
       { name: 'React Native', icon: '/icons/devicons/react.svg' },
       { name: 'TypeScript', icon: '/icons/devicons/typescript.svg' },

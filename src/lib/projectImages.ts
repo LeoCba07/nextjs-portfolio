@@ -1,8 +1,8 @@
 export const projectImages = {
   'jidou-navi': [
-    '/images/projects/jidou-navi-1.webp',
-    '/images/projects/jidou-navi-2.webp',
-    '/images/projects/jidou-navi-3.webp',
+    '/images/projects/jidou-navi-v19-1.webp',
+    '/images/projects/jidou-navi-v19-2.webp',
+    '/images/projects/jidou-navi-v19-3.webp',
   ],
   'el-alto': [
     '/images/projects/el-alto-1.jpg',
