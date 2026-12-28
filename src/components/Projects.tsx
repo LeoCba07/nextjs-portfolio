@@ -317,7 +317,7 @@ const projects: Project[] = [
       { name: 'Mapbox', icon: '/icons/brands/mapbox.svg' },
     ],
     github: null,
-    live: 'https://www.jidou-navi.app',
+    live: 'https://jidou-navi.vercel.app',
     playStore: 'https://play.google.com/store/apps/details?id=com.jidounavi.app',
     images: [...projectImages['jidou-navi']],
     type: 'mobile',
