@@ -1,0 +1,74 @@
+/* Only loaded inside the local export browser. */
+#card, #banner {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+}
+.art img {
+  position: absolute;
+  filter: drop-shadow(0 21px 15px #040b1890);
+}
+.byline {
+  position: absolute;
+  color: var(--cream);
+  letter-spacing: -.04em;
+}
+#card .art img { width: 720px; top: 50%; right: -24px; transform: translateY(-50%); }
+#card .byline { left: 88px; top: 78px; }
+#card .wordmark {
+  transform: skew(-10deg) rotate(-3deg);
+  width: max-content;
+  margin: 0 0 50px -10px;
+}
+#card strong {
+  display: block;
+  width: max-content;
+  position: relative;
+  font: 850 94px/1.08 Geist;
+  letter-spacing: -.038em;
+  padding: 0 25px 8px 15px;
+  isolation: isolate;
+  color: var(--ink);
+}
+#card strong::before, #card strong::after {
+  content: '';
+  position: absolute;
+  inset: 0 -8px 0 -5px;
+  clip-path: polygon(0 5%, 32% 0, 28% 5%, 100% 3%, 95% 31%, 100% 24%, 95% 78%, 100% 61%, 96% 98%, 38% 95%, 44% 100%, 0 98%);
+  background: var(--accent);
+  z-index: -1;
+}
+#card strong::after { transform: translate(-7px, 8px); background: #050b16; z-index: -2; }
+#card strong + strong { margin: -6px 0 0 39px; color: var(--cream); }
+#card strong + strong::before { background: #050b16; }
+#card strong + strong::after { background: var(--accent); }
+.job { font: 710 37px/1.25 Geist; letter-spacing: -.028em; }
+.company { font: 520 29px/1.6 Geist; color: #bfcee2; letter-spacing: -.025em; }
+.domain { display: flex; align-items: center; gap: 15px; color: var(--accent); font: 670 24px Geist; letter-spacing: -.025em; }
+#card .domain { margin-top: 71px; }
+#card .lt-corner { width: 50px; }
+#banner .byline { top: 80px; left: 925px; }
+#banner .wordmark { display: flex; align-items: center; gap: 20px; margin: 0 0 20px -1px; }
+#banner .lt-corner { width: 65px; }
+#banner .name { width: 465px; }
+#banner .job { font-size: 32px; }
+#banner .company { font-size: 25px; }
+#banner .domain { margin-top: 20px; font-size: 22px; }
+#banner .model-0 { width: 384px; left: 10px; top: 40px; }
+#banner .model-1 { width: 419px; left: 250px; bottom: 3px; }
+#banner .model-4 { width: 410px; left: 516px; top: 20px; }
+
+#projectArt { margin: 0 auto; width: 1280px; }
+.mast, .prints { display: flex; align-items: center; }
+.mast { height: 140px; gap: 20px; font-size: 32px; letter-spacing: -.03em; }
+.mast img { width: 68px; height: 68px; border-radius: 15px; }
+.mast strong { font: 850 46px Geist; color: var(--cream); letter-spacing: -.055em; }
+.mast span { padding: 2px 18px 5px; background: #080e19; color: var(--accent); transform: skew(-8deg) rotate(-2deg); font-weight: 720; }
+.mast .lt-corner { margin-left: auto; width: 44px; }
+.mast .name { width: 267px; }
+.prints { justify-content: center; height: 800px; gap: 62px; }
+.prints img { border-radius: 10px; box-shadow: 0 0 0 7px #070d18, 0 0 0 9px #ffce73, -9px 18px #090e19, 0 25px 60px #0008; }
+.prints img:only-child { width: 1280px; height: auto; }
+.prints img:not(:only-child) { height: 786px; border-radius: 38px; }
+.prints img:not(:only-child):first-child { transform: rotate(-3deg); }
+.prints img:not(:only-child):last-child { transform: rotate(3deg); }

@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Packed browser scripts from the diorama build.
+    "public/escenas/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

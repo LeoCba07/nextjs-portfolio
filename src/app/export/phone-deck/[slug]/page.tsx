@@ -1,14 +1,14 @@
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { projectImages, type PhoneDeckSlug } from '@/lib/projectImages'
+import { projectImages } from '@/lib/projectImages'
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
 const PHONE_WIDTH = 480
-const PHONE_HEIGHT = Math.round((693 / 320) * PHONE_WIDTH)
+const PHONE_HEIGHT = Math.round((1333 / 600) * PHONE_WIDTH)
 
 const fanPositions = [
   { x: -PHONE_WIDTH, y: 24, rotate: -6 },
@@ -26,8 +26,8 @@ function ExportPhoneFrame({ src, alt }: { src: string; alt: string }) {
         <Image
           src={src}
           alt={alt}
-          width={320}
-          height={693}
+          width={600}
+          height={1333}
           className="w-full h-auto"
           priority
           unoptimized
@@ -43,8 +43,8 @@ export default async function PhoneDeckExportPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  if (!(slug in projectImages)) notFound()
-  const images = projectImages[slug as PhoneDeckSlug]
+  if (slug !== 'jidou-navi') notFound()
+  const images = projectImages[slug]
 
   const deckWidth = PHONE_WIDTH * 3 + 200
   const deckHeight = PHONE_HEIGHT + 200

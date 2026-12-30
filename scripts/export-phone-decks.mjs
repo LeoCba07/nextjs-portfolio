@@ -5,12 +5,14 @@ import path from 'node:path'
 import puppeteer from 'puppeteer'
 
 const PORT = 3210
-const BASE_URL = `http://localhost:${PORT}`
+const BASE_URL = process.env.PORTFOLIO_LOCAL_PORT
+  ? `http://127.0.0.1:${Number(process.env.PORTFOLIO_LOCAL_PORT)}`
+  : `http://localhost:${PORT}`
 const TARGETS = [
   { slug: 'jidou-navi', route: 'phone-deck' },
-  { slug: 'nihongo-hero', route: 'phone-deck' },
   { slug: 'el-alto', route: 'browser' },
   { slug: 'calibrar', route: 'browser' },
+  { slug: 'agile', route: 'browser' },
 ]
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -43,24 +45,34 @@ async function waitForServer(url, timeoutMs = 60_000) {
 async function main() {
   await mkdir(outDir, { recursive: true })
 
-  const server = startDevServer()
+  const server = process.env.PORTFOLIO_LOCAL_PORT ? null : startDevServer()
   let browser
   try {
     await waitForServer(BASE_URL)
 
     browser = await puppeteer.launch({
       headless: true,
-      defaultViewport: { width: 1800, height: 1500, deviceScaleFactor: 3 },
+      defaultViewport: { width: 1800, height: 1500, deviceScaleFactor: 1.5 },
     })
 
     for (const { slug, route } of TARGETS) {
       const page = await browser.newPage()
       await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }])
+      await page.setRequestInterception(true)
+      page.on('request', req => {
+        if (new URL(req.url()).origin === BASE_URL || req.url().startsWith('data:')) req.continue()
+        else req.abort()
+      })
       const url = `${BASE_URL}/export/${route}/${slug}`
       console.log(`Capturing ${url}`)
-      await page.goto(url, { waitUntil: 'networkidle0', timeout: 60_000 })
+      const response = await page.goto(url, { waitUntil: 'load', timeout: 60_000 })
+      if (!response.ok()) throw new Error(`${url} responded with ${response.status()}`)
       const handle = await page.waitForSelector('[data-export-root]', { timeout: 30_000 })
       if (!handle) throw new Error(`No [data-export-root] on ${slug}`)
+      await page.evaluate(async () => {
+        await document.fonts.ready
+        await Promise.all([...document.images].map(image => image.decode()))
+      })
       const suffix = route === 'phone-deck' ? '-deck' : '-browser'
       const outPath = path.join(outDir, `${slug}${suffix}.png`)
       await handle.screenshot({ path: outPath, omitBackground: true })
@@ -69,7 +81,7 @@ async function main() {
     }
   } finally {
     if (browser) await browser.close()
-    server.kill('SIGTERM')
+    server?.kill('SIGTERM')
   }
 }
 

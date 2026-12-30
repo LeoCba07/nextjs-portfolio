@@ -7,14 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "export:phone-decks": "node scripts/export-phone-decks.mjs"
+    "export:phone-decks": "node scripts/export-phone-decks.mjs",
+    "export:portfolio": "node scripts/export-portfolio.mjs"
   },
   "dependencies": {
-    "@next/third-parties": "^16.2.10",
+    "@next/third-parties": "16.5.3",
     "lucide-react": "^0.561.0",
-    "next": "16.0.10",
-    "react": "19.2.1",
-    "react-dom": "19.2.1"
+    "next": "16.5.3",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -22,7 +23,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.0.10",
+    "eslint-config-next": "16.5.3",
     "puppeteer": "^25.1.0",
     "tailwindcss": "^4",
     "typescript": "^5"
