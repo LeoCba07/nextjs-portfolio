@@ -4028,21 +4028,25 @@ body:has(#detail.big).open #nav #menu {
    stage to the selected object or the magnified model. */
 @media (min-width:980px) and (min-aspect-ratio:13/10),
        (max-width:549px) and (max-aspect-ratio:1/2) {
-  #detail.office.big {position:relative}
+  #detail.office.big {position:relative;--office-title:clamp(26px,3.4vw,46px)}
   #detail.office.big:not(:has(.annotated,.panning)) #page {
     display:block;
     grid-area:auto;
     position:absolute;
-    top:8px;
-    left:0;
+    top:var(--back-top);
+    left:5px;
     width:clamp(175px,23vw,330px);
-    padding:6px 0;
+    padding:0;
     margin:0;
     pointer-events:none;
     overflow:visible;
     z-index:1;
   }
-  #detail.office #panel .heading h2 {font-size:clamp(26px,3.4vw,46px)}
+  #detail.office #panel .heading {padding:0;margin:0}
+  #detail.office #panel .heading h2 {font-size:var(--office-title)}
+  #detail.office.big:not(:has(.annotated,.panning)) > .sceneBack {
+    top:calc(var(--back-top) + 1.4 * var(--office-title) + 14px);
+  }
 }
 #scene [data-index='4'] .pin[aria-expanded='true'] b {
  box-shadow:0 0 0 2px var(--accent), 0 0 0 5px #101c2ead; transform:rotate(135deg) scale(1.1)
