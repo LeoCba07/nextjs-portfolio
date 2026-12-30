@@ -1,8 +1,8 @@
 export const projectImages = {
   'jidou-navi': [
-    '/images/projects/jidou-navi-v19-1.webp',
-    '/images/projects/jidou-navi-v19-2.webp',
-    '/images/projects/jidou-navi-v19-3.webp',
+    '/images/projects/jidou-navi-map.webp',
+    '/images/projects/jidou-navi-checkin.webp',
+    '/images/projects/jidou-navi-passport.webp',
   ],
   'el-alto': [
     '/images/projects/el-alto-1.jpg',
@@ -18,6 +18,7 @@ export const projectImages = {
     '/images/projects/calibrar-5.webp',
   ],
   agile: [
+    '/images/projects/agile-checkout.webp',
     '/images/projects/agile-1.webp',
     '/images/projects/agile-2.webp',
     '/images/projects/agile-3.webp',
@@ -27,5 +28,4 @@ export const projectImages = {
 } as const
 
 export type ProjectSlug = keyof typeof projectImages
-export type PhoneDeckSlug = 'jidou-navi'
 export type BrowserSlug = 'el-alto' | 'calibrar' | 'agile'

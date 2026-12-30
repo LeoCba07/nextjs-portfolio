@@ -12,7 +12,7 @@ const FRAME_WIDTH = 1600
 const browserMeta: Record<BrowserSlug, { url: string; intrinsicWidth: number; intrinsicHeight: number }> = {
   'el-alto': { url: 'complejoelalto.com.ar', intrinsicWidth: 1280, intrinsicHeight: 650 },
   calibrar: { url: 'calibrar.vercel.app', intrinsicWidth: 1600, intrinsicHeight: 900 },
-  agile: { url: 'agile-arg.vercel.app', intrinsicWidth: 1600, intrinsicHeight: 900 },
+  agile: { url: 'agile-arg.vercel.app', intrinsicWidth: 1280, intrinsicHeight: 800 },
 }
 
 export default async function BrowserExportPage({
@@ -21,7 +21,7 @@ export default async function BrowserExportPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  if (!(slug in browserMeta)) notFound()
+  if (!Object.hasOwn(browserMeta, slug)) notFound()
   const typedSlug = slug as BrowserSlug
   const meta = browserMeta[typedSlug]
   const firstImage = projectImages[typedSlug][0]

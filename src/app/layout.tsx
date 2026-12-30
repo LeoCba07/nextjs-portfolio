@@ -1,22 +1,31 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, LOCATION, SITE_URL } from "@/lib/constants";
 
-const geistSans = Geist({
+const geistSans = localFont({
+  src: "../../public/escenas/a/font.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "../../public/escenas/a/mono.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: "100 900",
 });
 
-const title = "Leandro Trabucco | QA Specialist & Full Stack Developer";
-const description = `QA Specialist and co-founder of JLRT Software, based in ${LOCATION.country}. I test software and build full-stack apps with React, Next.js, React Native, TypeScript and Supabase.`;
+const title = "Leandro Trabucco | Full-stack Developer & QA Specialist";
+const description = `I’m Leo, a full-stack developer and QA specialist at Communities.Tech. I co-founded JLRT Software in ${LOCATION.country}, where we build tools for local repair shops and stores.`;
+const shareImage = {
+  url: "/images/og-image.png?v=office-1",
+  width: 1200,
+  height: 630,
+  type: "image/png",
+  alt: "Leandro Trabucco’s portfolio with a miniature of his office, desk and bookcase.",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -52,20 +61,13 @@ export const metadata: Metadata = {
     siteName: "Leandro Trabucco",
     title,
     description,
-    images: [
-      {
-        url: "/images/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Leandro Trabucco · QA Specialist · Co-founder at JLRT Software",
-      },
-    ],
+    images: [shareImage],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/images/og-image.png"],
+    images: [{ url: shareImage.url, alt: shareImage.alt }],
   },
   robots: {
     index: true,
@@ -79,7 +81,7 @@ const personJsonLd = {
   name: "Leandro Trabucco",
   url: SITE_URL,
   image: `${SITE_URL}/images/profile.jpeg`,
-  jobTitle: "QA Specialist",
+  jobTitle: "Full-stack Developer & QA Specialist",
   worksFor: [
     { "@type": "Organization", name: "Communities.Tech" },
     { "@type": "Organization", name: "JLRT Software", url: "https://jlrt-software.com.ar" },

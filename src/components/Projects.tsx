@@ -40,8 +40,8 @@ function PhoneFrame({ src, alt, className = '' }: { src: string; alt: string; cl
           <Image
             src={src}
             alt={alt}
-            width={320}
-            height={693}
+            width={600}
+            height={1333}
             className="w-full h-auto"
             sizes="(min-width: 768px) 160px, (min-width: 640px) 130px, 100px"
           />

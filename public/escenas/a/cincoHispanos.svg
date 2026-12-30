@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112">
+  <title>Café Cinco Hispanos</title>
+  <g shape-rendering="crispEdges">
+    <path fill="#040b17" d="M3 92h80v4h11v3h4v4H86v3H32v-2H15v-3H3z"/>
+    <!-- Crimped foil, side gusset and cherries -->
+    <path fill="#070914" d="M8 5h68v13h4v7h3v50h-2v14h3v8H70v3H7V88h2V76H6V29h2v-8h2v-4H8z"/>
+    <path fill="#303039" d="M10 7h64v10H10zM12 18h56v9h-4v58h4v12H10V87h2V76H8V29h2v-7h2z"/>
+    <path fill="#191921" d="M12 21h55v73H12zM10 9h64v3H10z"/>
+    <path fill="#5b5760" d="M10 7h64v1H10zM11 13h49v1H11zM11 24h3v6h-3zM9 32h2v15H9zM11 90h4v2h-4z"/>
+    <path fill="#100f18" d="M65 18h9v4h4v5h3v47h-3v14h3v6H67V83h-4V29h2z"/>
+    <path fill="#48424a" d="M71 20h3v6h2v9h-2v21h-2V31h-3v-6h2zM76 42h2v14h-2z"/>
+    <path fill="#ae342a" d="M9 36h7v-5h2v8h4v2h-6v4h-5v-3h3v-4H9zM56 20h6v4h-3v3h-4zM55 68h6v4h-3v4h-4zM19 76h3v6h-7v-3h4z"/>
+    <path fill="#6a272b" d="M13 25h6v3h3v3h-5v-2h-4zM60 30h3v6h-5v-3h2zM64 43h-7v-6h3v3h4zM23 73h8v4h-5v-2h-3zM11 69h5v6h-2v-2h-3zM40 77h6v-6h4v10H39z"/>
+    <path fill="#cf3328" d="M8 57h56v11H8zM10 87h56v5H10z"/>
+    <path fill="#7d2022" d="M64 57h12v-2h5v11h-6v2H64zM66 87h12v2H66z"/>
+    <path fill="#ffc567" d="M9 56h55v1H9zM9 68h55v1H9zM12 91h42v1H12zM15 15h30v1H15z"/>
+  </g>
+  <circle cx="37" cy="34" r="18" fill="#30181c" stroke="#c4863d" stroke-width="1.7"/>
+  <circle cx="37" cy="34" r="15.5" fill="#e1a650" stroke="#ffdf94"/>
+  <path fill="#ffeea6" d="M23 30a15 15 0 0 1 26-5L27 44a15 15 0 0 1-4-14"/>
+  <path fill="#2b191e" d="M31 22h14l-1 5h-9l-1 4q10-3 11 6c1 9-13 13-16 5l2-4q6 7 9 1c2-5-4-7-11-3z"/>
+  <text x="36" y="54" font-family="Georgia,serif" text-anchor="middle" fill="#ffe49c" font-size="6.7" font-weight="bold" letter-spacing=".3">HISPANOS</text>
+  <text x="36" y="65.5" font-family="Arial,sans-serif" text-anchor="middle" fill="#fffbdb" font-size="8" font-weight="900" letter-spacing="1">CAFÉ</text>
+  <g shape-rendering="crispEdges">
+    <!-- Espresso and saucer -->
+    <path fill="#080c15" d="M50 78h35v3h10v11H82v4h16v5H88v4H49v-3h-6v-6h11v-4h-4z"/>
+    <path fill="#c7c6bd" d="M81 82h11v2h2v5h-3v3H80z"/>
+    <path fill="#222029" d="M84 85h7v3h-3v1h-4z"/>
+    <path fill="#fcf0d0" d="M52 79h31v13h-4v3h-4v3H60v-3h-4v-3h-4z"/>
+    <path fill="#a69385" d="M77 83h6v9h-4v3h-4v3H64v-2h7v-3h4v-4h2z"/>
+    <path fill="#5b3024" d="M54 80h26v4H54z"/>
+    <path fill="#cd8446" d="M54 80h24v1H54zM55 81h8v1h-8z"/>
+    <path fill="#fff6dc" d="M45 97h50v3H45zM54 85h4v6h-4z"/>
+    <path fill="#b8aca2" d="M48 100h43v2h-8v2H55v-2h-7z"/>
+    <path fill="#91482a" d="M32 98h4v-3h6v5h-4v3h-6zM21 100h4v-2h4v5h-2v2h-6z"/>
+    <path fill="#e09052" d="M32 99h4v-2h3v-2h2v3h-4v2h-5zM22 100h4v2h-4z"/>
+  </g>
+</svg>
