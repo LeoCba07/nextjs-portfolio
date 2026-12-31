@@ -4544,14 +4544,7 @@ body.open #lines{mask-image:linear-gradient(to right,black,black 35%,#0003 65%,#
 }
 @media (min-width:720px) and (max-width:800px) and (min-height:521px) and (min-aspect-ratio:6/5) {
   #detail:not(.big) {height:max(390px,calc(var(--safe-height) - var(--head) - var(--foot)));padding:10px 0}
-  /* About and Experience scroll with the document. Keep Explore and the
-     scene together beside the article, clear of the compact header. */
   #detail:not(.big):has(.past,.daily) {height:auto;grid-template-rows:auto}
-  #detail:not(.big):has(.past,.daily) #studio {
-    position:sticky;align-self:start;
-    top:calc(var(--mast-height,var(--head)) + 10px);
-    height:calc(100svh - var(--mast-height,var(--head)) - var(--bottom-inset) - 20px)
-  }
   #panel .heading {padding:10px 0}
   #panel .copy {font-size:15px}
 }
@@ -4717,8 +4710,8 @@ header {
   }
 }
 
-/* Keep the menu reachable at the end of a long article in the stacked view. */
-@media (max-width:800px) and (min-height:521px), (max-aspect-ratio:4/5), (min-width:550px) and (max-height:520px) {
+/* Keep the menu reachable at the end of a long article. */
+@media (width < 1130px) and (min-height:521px), (max-aspect-ratio:4/5), (min-width:550px) and (max-height:520px) {
   html:has(body.open #detail:not(.big)) {
     scroll-padding-top:calc(var(--mast-height,var(--head)) + 8px);
     scroll-padding-bottom:calc(10px + var(--bottom-inset) + var(--bar,0px))
@@ -4982,6 +4975,20 @@ body.open {--foot:0px;--stage:max(540px,calc(var(--safe-height) - var(--head)))}
   #detail:not(.big):has(.past,.daily) {max-height:none}
   #panel:has(.daily) .copy > p.spoken {margin-bottom:0}
   #panel .daily {margin-top:.75em;padding-top:.65em}
+}
+/* The tablet article can outgrow its column. Pin Back and the scene
+   together below the measured header, leaving the article free to scroll. */
+@media (min-width:720px) and (max-width:800px) and (min-height:521px) and (min-aspect-ratio:6/5),
+       (min-width:801px) and (width < 1130px) and (min-height:521px) and (aspect-ratio > 4/5) {
+  body.open:has(#detail:not(.big)) {--stage:calc(100svh - var(--mast-height,var(--head)) - var(--bottom-inset))}
+  #detail > .sectionBack {
+    grid-area:stage;align-self:start;position:sticky;
+    top:calc(var(--mast-height,var(--head)) + var(--back-top));margin-left:5px
+  }
+  #detail:not(.big):has(.past,.daily) #studio {
+    position:sticky;align-self:start;
+    top:calc(var(--mast-height,var(--head)) + 10px);height:calc(var(--stage) - 20px)
+  }
 }
 @media(min-width:1000px) and (max-height:760px) {
   #panel:has(.daily) .heading {margin-bottom:.9svh;padding-block:1svh .5svh}
@@ -5391,7 +5398,8 @@ body.open {--foot:0px;--stage:max(540px,calc(var(--safe-height) - var(--head)))}
   }
   .notePager button {display:grid;place-items:center;width:44px;height:44px;color:var(--accent)}
   .notePager button:only-child {display:flex;width:78px;gap:9px}
-  .notePager button:only-child span {color:var(--muted)}
+  .notePager button:only-child span {color:var(--muted);white-space:nowrap}
+  .notePager button:only-child svg {flex-shrink:1}
   .notePager button[data-act=nextNote] span {order:-1}
   .notePager button svg {width:20px;height:20px}
   .notePager button:active {color:var(--cream)}
@@ -5448,6 +5456,7 @@ body.open {--foot:0px;--stage:max(540px,calc(var(--safe-height) - var(--head)))}
   .open #wrap {padding-bottom:calc(var(--bar) + var(--bottom-inset))}
   .open header {container-type:normal}
   .open #switcher {
+    container:phoneActions / inline-size;line-height:1;
     position:fixed;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;
     gap:4px;padding:0 max(9px,var(--side-inset)) var(--bottom-inset);
     height:calc(var(--bar) + var(--bottom-inset));background:#0b1527;
@@ -5501,19 +5510,33 @@ body.open {--foot:0px;--stage:max(540px,calc(var(--safe-height) - var(--head)))}
   #detail.big #studio:has(.docked) #annotation.item-place .snapshot {
     width:min(100%,var(--safe-height) * .29 * 792 / 544)
   }
-}
-@media(max-width:399px) and (orientation:portrait) and (min-height:460px) {
-  #nav #phoneActions button,.open #nav #menu {gap:4px;padding-inline:2px}
-  #nav #phoneActions :is(.returnTag,.back) {padding:0 12px 0 6px;gap:4px}
-  /* On narrow screens allow larger labels to take space from the icons. */
-  .open #nav #menu .placesIcon,#phoneActions :is(.quickExplore,.returnTag) svg,
-  .open #nav #menu[aria-expanded=true]::before {
-    max-width:clamp(0px,100vw - 18em,21px);overflow:hidden
+
+  /* A browser's minimum font can enlarge the line without changing em. */
+  @container phoneActions (width < 382px) or (width < 19lh) {
+    #nav #phoneActions button,.open #nav #menu {gap:4px;padding-inline:2px}
+    #nav #phoneActions :is(.returnTag,.back) {padding:0 12px 0 6px;gap:4px}
+    .open #nav #menu .placesIcon,#phoneActions :is(.quickExplore,.returnTag) svg,
+    .open #nav #menu[aria-expanded=true]::before {
+      max-width:clamp(0px,100vw - 16.4lh,21px);overflow:hidden
+    }
+    .open #nav #menu[aria-expanded=true]::before {font-size:inherit}
+    #nav #phoneActions .returnTag {min-width:0}
+    #phoneActions .returnTag svg {flex-shrink:1;min-width:0}
+    #nav #index button img {width:31%}
   }
-  .open #nav #menu[aria-expanded=true]::before {font-size:inherit}
-  #nav #phoneActions .returnTag {min-width:0}
-  #phoneActions .returnTag svg {flex-shrink:1;min-width:0}
-  #nav #index button img {width:31%}
+  @container phoneActions (width < 14.5lh) {
+    #phoneActions .sectionBack span,#phoneActions .back svg {display:none}
+    #nav #phoneActions .sectionBack {min-width:46px}
+    #phoneActions .sectionBack svg {max-width:none}
+  }
+  @container phoneActions (width < 12.4lh) {
+    .open #nav #index:not([hidden]) {grid-template-columns:minmax(0,1fr)}
+    #nav #index button img {width:16vw}
+  }
+  :root:has(#phoneActions .back) {--bar:max(clamp(52px,7svh,60px),2.4rlh)}
+  .open #switcher:has(.back) {min-height:calc(2.65lh + var(--bottom-inset))}
+  #nav #phoneActions .back {min-height:max(46px,2.18lh)}
+  #nav #phoneActions .back::before {inset-block:clamp(-1px,19px - 1lh,4px)}
 }
 @media(max-width:719px) and (orientation:portrait) and (min-height:460px) and (prefers-reduced-motion:no-preference) {
   .open #nav #index:not([hidden]) {animation:liftSections .18s cubic-bezier(.2,.8,.2,1)}
