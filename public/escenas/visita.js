@@ -1259,7 +1259,11 @@ function updateLens() {
 }
 function stepLens(by) {
   const next = by > 0 ? lens.scales.find(s => s > lens.scale) : lens.scales.findLast(s => s < lens.scale)
-  if (next) scaleScene(next)
+  if (next) {
+    scaleScene(next)
+    // Native Back can follow a button press before the wheel timer fires.
+    rememberCamera()
+  }
 }
 function scaleScene(scale, pointer) {
   if (scale === lens.scale) return
@@ -1530,6 +1534,9 @@ const home = $('#home'),
   panel = $('#panel'),
   letter = $('#letter')
 const nominal = window.matchMedia('(prefers-reduced-motion: reduce)')
+// Back can rebuild an evicted document. In that case the browser restores
+// the scroll position and the history entry owns the camera.
+const historyLoad = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
 let lang = location.hash.startsWith('#en/') || location.hash === '#en' ? 1 : 0,
   active = -1,
   part = -1,
@@ -2554,6 +2561,11 @@ const observer = new ResizeObserver(() => {
   positionPins()
   placeNote()
 })
+// A detached Image can keep downloading until its source is cleared.
+function dropFrame(index, item) {
+  loaded.delete(index)
+  if (!item.ready) item.pic.removeAttribute('src')
+}
 // While an angle is decoding, keep only the newest drag target in the queue.
 let waitingForSlot = false
 function decodeFrame(j, speculative = false) {
@@ -2568,8 +2580,7 @@ function decodeFrame(j, speculative = false) {
     if (speculative || gesture || entering) return null
     // Give a deliberate turn the next slot, even if earlier requests hang.
     const [key, stale] = pending.find(([, item]) => item.speculative) || pending[0]
-    cache.delete(key)
-    stale.pic.removeAttribute('src')
+    dropFrame(key, stale)
   }
   const pic = new Image()
   pic.decoding = 'async'
@@ -2600,18 +2611,47 @@ function decodeFrame(j, speculative = false) {
   cache.set(j, request)
   return request
 }
+// On pause keep the requested angle. A new room or lighting needs a new cache.
+let ringTimer
+function discardFrames(all = false) {
+  clearTimeout(ringTimer)
+  for (const [index, item] of loaded) {
+    if (!item.ready && (all || item.speculative)) dropFrame(index, item)
+  }
+  if (all) loaded = new Map()
+}
+function pauseScene() {
+  // Releasing the pointer in a different tab may never end the drag here.
+  if (gesture) {
+    holdFrame()
+    blockPinClick = true
+  }
+  // A quick exit can precede the delayed save after a tap or wheel zoom.
+  if (big && active >= 0 && location.hash === exploreAddress()) rememberCamera()
+  if (active >= 0) {
+    const scroll = readingPosition()
+    const saved = history.state?.scroll
+    if (Object.keys(scroll).some(key => scroll[key] !== (saved?.[key] ?? 0))) saveGallery({scroll})
+  }
+  discardFrames()
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseScene() })
+window.addEventListener('pagehide', pauseScene)
 // Only warm neighbouring angles while the camera can move. During
 // the entrance we already know which way it will turn.
 function loadRing(j = 0) {
-  if (active < 0 || part >= 0) return
-  if (!big && (!entering || !j)) return
+  if (active < 0 || part >= 0 || document.hidden) return
+  if (!big && (!entering || !j)) return discardFrames()
   const keep = new Set([j, mod(j - 1), mod(j + 1), shown])
-  for (const [index, item] of loaded) if (!keep.has(index) && item.ready) loaded.delete(index)
+  for (const [index, item] of loaded) {
+    if (!keep.has(index) && (item.ready || item.speculative)) dropFrame(index, item)
+  }
   const next = entering ? [mod(j - Math.sign(places[active].coverTurn))] : [mod(j - 1), mod(j + 1)]
   for (const side of next) if (side) decodeFrame(side, true)
 }
-function frame(f, refresh = false) {
+function frame(f, refresh = false, saveTurn = false) {
   if (active < 0 || part >= 0) return
+  clearTimeout(ringTimer)
   offset = f
   const j = mod(Math.round(f)),
     n = ++version,
@@ -2647,8 +2687,16 @@ function frame(f, refresh = false) {
     shown = j
     if (!big) hintPins()
     positionPins()
+    // Only a successfully displayed destination should survive immediate Back.
+    if (saveTurn && big && !gesture && location.hash === exploreAddress()) rememberCamera()
     if (noteSource && big) placeNote()
-    loadRing(j)
+    // Skip the first pair of neighbours when passing through rooms.
+    // A deliberate turn still requests its target immediately.
+    if (big && !j && !loaded.size && !document.hidden) {
+      ringTimer = setTimeout(() => {
+        if (n === version && turnTarget === null && !gesture) loadRing(j)
+      }, 250)
+    } else loadRing(j)
   }
   // Every resting angle has an inline preview. sceneSource upgrades
   // it once the full frame is ready, without blocking the navigation.
@@ -2702,7 +2750,7 @@ function spin(steps, kind = 'step') {
   if (nominal.matches || from === to) {
     entering = false
     turnTarget = null
-    frame(to)
+    frame(to, false, !entry)
     return
   }
   const start = performance.now()
@@ -2717,7 +2765,7 @@ function spin(steps, kind = 'step') {
     if (!entry || f === 1 || !warming.has(frameKey(places[active]))) {
       if (Math.round(angle) !== requested) {
         requested = Math.round(angle)
-        frame(angle)
+        frame(angle, false, !entry && requested === to)
       } else if (Math.round(offset) === requested) offset = angle
     }
     if (f < 1) rotator = requestAnimationFrame(play)
@@ -2996,7 +3044,7 @@ function layout(k, proj, slow = false, init = false, job = 0, localeChanged = fa
     // Start on a guaranteed preview. Restore the saved view through
     // frame() so an unavailable angle leaves a usable scene behind.
     offset = coverTurn
-    loaded = new Map()
+    discardFrames(true)
     shown = mod(offset)
     detail.classList.toggle('big', big)
   }
@@ -3060,7 +3108,7 @@ function layout(k, proj, slow = false, init = false, job = 0, localeChanged = fa
       if (row.closest('#page')) row.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     }
   }
-  if (init && active !== -1) requestAnimationFrame(() => {
+  if (init && active !== -1 && !historyLoad) requestAnimationFrame(() => {
     window.scrollTo(0,0)
     if (active === 2 && jobID === 1) panel.querySelector('.founding')?.scrollIntoView({block:'nearest'})
   })
@@ -3170,7 +3218,8 @@ function zoom(navigate = true, choice = null, initial = false, camera = null, sh
   const place=places[active], angle=mod((place.angle||0)+shown)
   const blocked=selected ? !inSight(selected.key,angle) : !place.pins.some(pin=>inSight(pin[3],angle))
   frame(camera?.angle ?? (blocked ? 0 : offset))
-  if (window.innerWidth <= 800 || window.innerHeight <= 520 || innerWidth / innerHeight <= 0.8)
+  // On a history load the browser restores the scroll offset inside the note.
+  if (!(initial && historyLoad) && (window.innerWidth <= 800 || window.innerHeight <= 520 || innerWidth / innerHeight <= 0.8))
     window.scrollTo(0, 0)
   // Measure the final layout with its selected object already in place.
   if (big) restoreExploration(selected, camera)
@@ -3320,7 +3369,7 @@ function route(init = false) {
   }
   const returningToMachine = !init && active === 1 && part === 0 && selection?.key === 'insects'
   const saved = history.state?.camera
-  const camera = !init && explore && saved?.id === id &&
+  const camera = (!init || historyLoad) && explore && saved?.id === id &&
     (!selection || inSight(selection.key,mod((places[id].angle||0)+saved.angle))) ? saved : null
   // Preserve links shared while the tab was still called Japan.
   const jobSlug = keys[1] === 'japon' ? 'hoteleria' : keys[1]
@@ -3522,30 +3571,45 @@ function refreshScene() {
   controls()
   frame(offset)
 }
+// Translated text wraps differently. The document, desktop article and
+// open note can each own the scroll, depending on the layout.
+function readingProgress(el) {
+  if (!el?.scrollTop) return 0
+  const range = el.scrollHeight - el.clientHeight
+  return range > 0 ? Math.min(1, Math.max(0, el.scrollTop / range)) : 0
+}
+function restoreProgress(el, progress) {
+  if (el) el.scrollTop = progress ? progress * (el.scrollHeight - el.clientHeight) : 0
+}
+function readingPosition() {
+  return {
+    article: readingProgress(page),
+    note: readingProgress(noteBox.querySelector('.noteBody')),
+    viewport: readingProgress(document.scrollingElement),
+  }
+}
+function restorePosition(scroll) {
+  restoreProgress(noteBox.querySelector('.noteBody'), scroll.note)
+  restoreProgress(page, scroll.article)
+  restoreProgress(document.scrollingElement, scroll.viewport)
+}
 function toggleLang() {
   if (big) holdFrame()
   const selection = carryNote()
-  const body = noteBox.querySelector('.noteBody')
-  const progress = body?.scrollTop ? body.scrollTop / Math.max(1, body.scrollHeight - body.clientHeight) : 0
-  const scroll = window.scrollY
+  const scroll = readingPosition()
   foldNote()
   stopMotion()
-  let old = page.scrollTop
   lang = 1 - lang
   try { localStorage.setItem('portfolio-lang', lang ? 'en' : 'es') } catch { /* Use the URL alone. */ }
   writeHash(big ? exploreAddress(selection?.key) : address(active, part, jobID), true)
   header()
   if (active !== -1) {
     read()
-    page.scrollTop = old
     gallery()
     refreshScene()
     sceneTransition = true
     try { restoreNote(selection) } finally { sceneTransition = false }
-    page.scrollTop = old
-    window.scrollTo(0,scroll)
-    const translated = noteBox.querySelector('.noteBody')
-    if (translated && progress) translated.scrollTop = progress * (translated.scrollHeight - translated.clientHeight)
+    restorePosition(scroll)
     updateTitle()
   }
   $('#nav .language').focus({ preventScroll: true })
@@ -3941,7 +4005,7 @@ window.addEventListener('resize', () => {
 })
 // The opening and the drawing sequence use one clock, including when skipped.
 function arrive() {
-  if (nominal.matches || active !== -1) return
+  if (nominal.matches || active !== -1 || historyLoad) return
   const origin = $('#origin')
   const headline = $('#originText')
   const sentence = headline.textContent
@@ -4118,7 +4182,7 @@ function syncOfficeLight() {
   officeDay = day
   if (active === -1) previews[officeIndex](true)
   if (active === officeIndex) {
-    loaded = new Map()
+    discardFrames(true)
     frame(offset, true)
   }
 }
@@ -4129,6 +4193,18 @@ contours()
 // Mark the first entry too, so the initial deep link keeps the selected language on Back.
 if (!history.state) saveGallery({})
 route(true)
+// Native restoration can skip a scrolling article. Let the first layout
+// position the note and measure the sticky header before restoring the reader.
+if (historyLoad && history.state?.scroll) {
+  const {hash} = location
+  const {scroll} = history.state
+  const resume = () => {
+    if (location.hash === hash) restorePosition(scroll)
+  }
+  window.addEventListener('pageshow', () => {
+    requestAnimationFrame(() => requestAnimationFrame(resume))
+  }, {once:true})
+}
 arrive()
 
 })()

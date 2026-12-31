@@ -54,9 +54,10 @@
 #banner .job { font-size: 32px; }
 #banner .company { font-size: 25px; }
 #banner .domain { margin-top: 20px; font-size: 22px; }
-#banner .model-0 { width: 384px; left: 10px; top: 40px; }
-#banner .model-1 { width: 419px; left: 250px; bottom: 3px; }
-#banner .model-4 { width: 410px; left: 516px; top: 20px; }
+/* LinkedIn overlays the portrait on the lower left of the 1584 × 396 cover. */
+#banner .model-0 { width: 284px; left: 47px; top: 0; }
+#banner .model-1 { width: 336px; left: 301px; top: 83px; }
+#banner .model-4 { width: 398px; left: 558px; top: 51px; }
 
 #projectArt { margin: 0 auto; width: 1280px; }
 .mast, .prints { display: flex; align-items: center; }

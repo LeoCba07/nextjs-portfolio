@@ -6,7 +6,8 @@ import puppeteer from 'puppeteer'
 const port = Number(process.env.PORTFOLIO_LOCAL_PORT || 3000)
 assert(Number.isInteger(port) && port > 0 && port < 65536)
 const base = 'http://127.0.0.1:' + port + '/'
-const browser = await puppeteer.launch({ headless: true })
+// Exercise history restores even when the phone has evicted the previous page.
+const browser = await puppeteer.launch({ headless: true, args: ['--disable-back-forward-cache'] })
 const errors = []
 let views = 0
 
@@ -66,6 +67,50 @@ try {
     })
     assert.deepEqual(occluded, [], 'Obscured camera targets on ' + route)
   }
+  // Back from another document should keep an explored view and the
+  // reading position on a long case. A newly shared link still starts fresh.
+  const leaveAndReturn = async hash => {
+    await page.goto('about:blank')
+    await page.goBack()
+    await at(hash)
+    assert.equal(await page.evaluate(() => performance.getEntriesByType('navigation')[0].type), 'back_forward')
+  }
+  await open('en/hobbies', 390, 844)
+  const drag = await page.touchscreen.touchStart(270, 330)
+  await drag.move(220, 330)
+  await page.waitForFunction(() => document.querySelector('#scene .world')?.src.endsWith('/me1r4.webp'))
+  assert.ok(await page.$('#scene.moving'))
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted:true})))
+  assert.ok(await page.evaluate(() => !document.querySelector('#scene.moving') && history.state?.camera?.angle === 4))
+  await drag.end()
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true})))
+  await page.tap('#tools [data-act=nearer]')
+  // Leave immediately, before the normal camera save timer runs.
+  await leaveAndReturn('en/hobbies')
+  assert.equal(await page.$eval('.lensTools output', el => el.textContent), '1.45×')
+  await page.waitForFunction(() => document.querySelector('#scene .world')?.src.endsWith('/me1r4.webp'))
+  await open('educacion', 390, 844)
+  await page.tap('#phoneActions .quickExplore')
+  await at('educacion/explorar')
+  await page.tap('#tools [data-act=nearer]')
+  await page.goBack()
+  await at('educacion')
+  await page.goForward()
+  await at('educacion/explorar')
+  assert.equal(await page.$eval('.lensTools output', el => el.textContent), '1.45×')
+  for (const [hash, width, height, container] of [
+    ['en/proyectos/calibrar',390,720,'html'], ['sobre-mi/explorar/tren',320,568,'html'],
+    ['en/proyectos/el-alto',1024,550,'#page'], ['hobbies/explorar/gym',568,320,'html'],
+  ]) {
+    await open(hash, width, height)
+    await page.$eval(container, el => { el.scrollTop = 90 })
+    await settle()
+    const readingY = await page.$eval(container, el => el.scrollTop)
+    assert.ok(readingY > 0)
+    await leaveAndReturn(hash)
+    assert.ok(Math.abs(await page.$eval(container, el => el.scrollTop) - readingY) < 2, 'Lost position on Back to ' + hash)
+  }
+
   for (const lang of ['', 'en/']) {
     const explore = lang ? '/explore/' : '/explorar/'
     for (const [width,height] of [[1470,780],[1024,768],[912,540],[768,1024],[390,844],[320,720]]) {
@@ -147,14 +192,46 @@ try {
   await settle()
   assert.equal(await page.evaluate(() => document.activeElement.dataset.go), '1', 'Lost focus on desktop navigation')
 
-  // On a small landscape tablet the article can outgrow the left column.
-  await open('en/sobre-mi', 800, 525)
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-  await settle()
-  assert.ok(await page.$eval('#studio', el => {
-    const box = el.getBoundingClientRect()
-    return box.top >= document.querySelector('header').getBoundingClientRect().bottom && box.bottom <= innerHeight + 1
-  }), 'The diorama scrolled behind the tablet header')
+  // A large text setting must leave independent hit targets for the phone
+  // actions, including the longer Spanish return link on a project.
+  await open('experiencia', 320, 568)
+  const fontRule = await page.evaluate(() => {
+    const sheet = document.styleSheets[0]
+    return sheet.insertRule('#switcher, #switcher button { font-size:26px !important }', sheet.cssRules.length)
+  })
+  const checkPhoneTargets = async selector => {
+    await settle()
+    assert.ok(await page.$$eval(selector, controls => controls.length > 1 && controls.every(el => {
+      const r = el.getBoundingClientRect()
+      return r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= innerWidth &&
+        r.top >= 0 && r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+    })), 'Phone controls clipped with enlarged text on ' + selector)
+  }
+  await checkPhoneTargets('#phoneActions button, #menu')
+  await page.tap('#menu')
+  await checkPhoneTargets('#index button')
+  await page.tap('#index [data-go="1"]')
+  await at('proyectos')
+  await page.tap('[data-project="2"]')
+  await at('proyectos/calibrar')
+  await checkPhoneTargets('#phoneActions .back, #menu')
+  await page.evaluate(index => document.styleSheets[0].deleteRule(index), fontRule)
+
+  // The tablet header, Back and Explore should still be usable after a long article.
+  for (const [hash,w,h] of [['en/sobre-mi',800,525], ['experiencia',1024,640], ['proyectos',801,525]]) {
+    await open(hash, w, h)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await settle()
+    assert.ok(await page.$eval('#studio', el => {
+      const box = el.getBoundingClientRect()
+      return box.top >= document.querySelector('header').getBoundingClientRect().bottom && box.bottom <= innerHeight + 1
+    }), 'The diorama scrolled behind the tablet header on ' + hash)
+    assert.ok(await page.$$eval('#menu, .language, .sectionBack, .enterScene', controls =>
+      controls.length === 4 && controls.every(el => {
+        const b = el.getBoundingClientRect()
+        return b.width && el.contains(document.elementFromPoint(b.x + b.width/2, b.y + b.height/2))
+      })), 'Tablet navigation scrolled out of reach on ' + hash)
+  }
 
   // At exactly 4:5, only the stacked layout should size the diorama.
   await open('experiencia', 1024, 1280)
@@ -276,6 +353,26 @@ try {
     return document.activeElement === el && box.top >= document.querySelector('header').getBoundingClientRect().bottom &&
       box.bottom <= innerHeight + 1 && el.contains(document.elementFromPoint(box.x + box.width/2, box.y + box.height/2))
   }), 'Explore clipped on return after changing language')
+
+  // Changing languages can wrap a project onto several extra lines. Keep
+  // the same reading progress in both the stacked and side-by-side layouts.
+  for (const [width,height,container] of [[320,568,'html'],[844,390,'html'],[1024,550,'#page']]) {
+    await open('en/proyectos/el-alto', width, height)
+    for (const fraction of [0.5,1]) {
+      await page.$eval(container, (el, f) => { el.scrollTop = f * (el.scrollHeight - el.clientHeight) }, fraction)
+      await settle()
+      for (const prefix of ['', 'en/']) {
+        // Some engines round fractional CSS pixels when scrolling.
+        const before = await page.$eval(container, el => el.scrollTop / (el.scrollHeight - el.clientHeight))
+        assert.ok(before > 0 && before <= 1)
+        await page.tap('#nav .language')
+        await at(prefix + 'proyectos/el-alto')
+        const delta = await page.$eval(container, (el, f) =>
+          Math.abs(el.scrollTop - f * (el.scrollHeight - el.clientHeight)), before)
+        assert.ok(delta < 2, 'Lost reading position at ' + width + 'px by ' + delta + 'px')
+      }
+    }
+  }
 
   // A failed large image should reuse its own filmstrip preview and retry
   // at full resolution on a later visit, even after closing the dialog.
@@ -508,10 +605,35 @@ try {
   assert.equal(await page.$eval('.playedGame span:last-child', el => el.textContent), '13,5 h')
   profileRequests = null
 
+  // Switch rooms and turn in one task. The requested angle should load
+  // without competing with neighbours of either room's starting view.
+  await page.goto('about:blank')
+  await page.setCacheEnabled(false)
+  await open('educacion', 390, 844)
+  const angles = []
+  const trackAngle = request => {
+    const file = request.url().split('/').pop()
+    if (/^(y1r(15|17)|me1r(1|47|4))\.webp$/.test(file)) angles.push(file)
+  }
+  page.on('request', trackAngle)
+  await page.evaluate(() => {
+    document.querySelector('.quickExplore').click()
+    document.body.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowRight', shiftKey:true, bubbles:true}))
+    document.querySelector('#tools [data-act=right]').click()
+  })
+  await page.waitForFunction(() => document.querySelector('#scene .world')?.src.endsWith('/me1r4.webp'))
+  page.off('request', trackAngle)
+  assert.deepEqual(angles, ['me1r4.webp'], 'Speculative downloads delayed the first turn')
+  await page.goBack()
+  await at('educacion/explorar')
+  await page.goForward()
+  await at('hobbies')
+  assert.equal(await page.evaluate(() => history.state?.camera?.angle), 4, 'Turn lost on immediate Back')
+  await page.waitForFunction(() => document.querySelector('#scene .world')?.src.endsWith('/me1r4.webp'))
+
   // Restore a rotated room from history while its image is unavailable.
   // The resting view and its matching markers must remain usable.
   await page.goto('about:blank')
-  await page.setCacheEnabled(false)
   await open('hobbies', 1280, 800)
   await click('#tools [data-act=right]')
   const turned = () => page.waitForFunction(() => {
@@ -574,7 +696,10 @@ try {
   await page.goto('about:blank')
   await page.emulateMediaFeatures([{ name:'prefers-reduced-motion', value:'no-preference' }])
   await open('en/inicio', 1440, 900)
+  assert.ok(await page.$('body.arrival'))
   await page.keyboard.press('Escape')
+  await leaveAndReturn('en/inicio')
+  assert.equal(await page.$('body.arrival'), null, 'Intro replayed when returning home')
   const card = '#home [data-index="0"]'
   const box = await page.$eval(card, el => el.getBoundingClientRect().toJSON())
   const hover = async x => {

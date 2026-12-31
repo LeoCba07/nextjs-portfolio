@@ -55,7 +55,7 @@ async function ready(page) {
 async function artwork(banner) {
   const page = await view('inicio', banner ? 1584 : 1200, banner ? 396 : 630)
   await page.addStyleTag({ path: path.join(root, 'scripts/share-art.css') })
-  await page.evaluate(wide => {
+  await page.evaluate((wide, base) => {
     const scenes = [...document.querySelectorAll('#home .world')]
     const canvas = document.createElement('div')
     canvas.id = wide ? 'banner' : 'card'
@@ -63,8 +63,11 @@ async function artwork(banner) {
     const mark = document.querySelector('#brand .lt-corner')
     const art = document.createElement('div')
     art.className = 'art'
+    // Use real camera frames for the wide crop. The share card keeps the home view.
+    const bannerFrames = {0: 'yp1r1', 1: 'm3r1', 4: 'me1r2'}
     for (const i of wide ? [0, 1, 4] : [4]) {
       const scene = scenes[i].cloneNode()
+      if (wide) scene.src = base + bannerFrames[i] + '.webp'
       scene.className = 'model-' + i
       art.appendChild(scene)
     }
@@ -78,7 +81,7 @@ async function artwork(banner) {
     }
     canvas.append(art, name)
     document.body.replaceChildren(document.querySelector('.paper'), canvas)
-  }, banner)
+  }, banner, assetBase)
   await ready(page)
   const file = path.join(output, banner ? 'profile-banner.png' : 'featured.png')
   await page.screenshot({ path: file })
