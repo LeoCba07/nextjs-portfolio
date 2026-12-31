@@ -1,3 +1,4 @@
+import { renderPortfolio } from '../src/portfolio/pages.mjs'
 import { mkdir, copyFile, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -17,7 +18,7 @@ async function prepareArtwork() {
   const scenes = path.join(root, 'public/escenas')
   const html = await readFile(path.join(root, 'src/portfolio/index.html'), 'utf8')
   const data = await readFile(path.join(scenes, 'datos.js'), 'utf8')
-  const markup = html.replace('src="/escenas/datos.js"', 'src="datos.js"')
+  const markup = renderPortfolio(html, '/', 'https://leandrotrabucco.me').replace('src="/escenas/datos.js"', 'src="datos.js"')
     .replaceAll('/escenas/', pathToFileURL(scenes + path.sep).href)
   await writeFile(path.join(scratch, 'index.html'), markup)
   await writeFile(path.join(scratch, 'datos.js'), data.replaceAll('/escenas/a/', assetBase))

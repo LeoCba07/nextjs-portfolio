@@ -1,38 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112">
-  <title>Rosamonte Selección Especial</title>
-  <g shape-rendering="crispEdges">
-    <path fill="#040b17" d="M3 93h85v5h9v6H80v3H35v-2H16v-4H3z"/>
-    <!-- Folded paper, red foil, a black front and a narrow shaded side -->
-    <path fill="#070918" d="M6 6h7V4h60v3h6v3h6v82h-5v4h-7v4H13v-3H6z"/>
-    <path fill="#98252a" d="M8 7h63v85H8z"/>
-    <path fill="#e3a045" d="M9 6h62v3H9z"/>
-    <path fill="#f34033" d="M8 9h63v29H8z"/>
-    <path fill="#c3212a" d="M12 13h54v21H12z"/>
-    <path fill="#f57249" d="M8 9h3v24H8zM13 10h13v2H13zM30 10h29v1H30z"/>
-    <path fill="#a01120" d="M8 33h6v-4h7v3h6v3h23v-3h12v-4h5V12h4v29H8z"/>
-    <path fill="#631220" d="M71 8h5v2h5v2h2v78h-6v4h-6z"/>
-    <path fill="#9b1f28" d="M71 8h5v2h5v2h2v22h-5v3h-4V17h-3zM72 86h7v-3h4v6h-6v4h-5z"/>
-    <path fill="#cd3726" d="M74 13h3v4h3v3h-6z"/>
-    <path fill="#16161b" d="M8 37h63v49H8z"/>
-    <path fill="#29272a" d="M9 39h4v43H9zM15 40h2v21h-2z"/>
-    <path fill="#080a12" d="M67 38h4v48h-4zM71 37h6v-2h6v47h-6v3h-6z"/>
-    <path fill="#38302d" d="M74 41h1v36h-1zM78 39h2v23h-2z"/>
-    <path fill="#ed3029" d="M8 87h63v10H13v-2H8z"/>
-    <path fill="#f9c262" d="M8 35h63v2H8zM8 84h63v2H8zM11 93h36v1H11z"/>
-    <path fill="#bc8045" d="M71 35h6v-2h6v2h-6v2h-6zM71 84h6v-2h6v2h-6v2h-6z"/>
-    <!-- Rose and yerba sprigs -->
-    <path fill="#638843" d="M20 16h8v2h4v3h4v4h-8v-2h-5v-3h-3zM44 28v-6h4v-4h6v-2h6v6h-4v3h-5v2z"/>
-    <path fill="#c1c855" d="M23 17h6v2h4v2h-6v-2h-4zM48 23h5v-2h5v2h-4v2h-6z"/>
-    <path fill="#820e21" stroke="#f9c365" stroke-width="1.3" d="M33 16h3v-2h8v2h4v3h2v7h-3v3h-4v2h-9v-3h-3v-3h-2v-6h4z"/>
-    <path fill="#fc4433" d="M34 17h8v2h-6v4h-2zM38 20h5v2h-5zM45 19h2v6h-3v2h-7v-2h5v-2h3z"/>
-    <path fill="#f7dc8f" d="M18 56h43v1H18zM24 78h24v1H24zM14 89h5v2h-5zM21 89h15v2H21z"/>
-  </g>
-  <g text-anchor="middle" font-family="Georgia,serif" font-weight="bold">
-    <text x="39.5" y="51.5" textLength="57" lengthAdjust="spacingAndGlyphs" fill="#ffe698" font-size="12.5">ROSAMONTE</text>
-    <text x="39.5" y="66" fill="#ffdb89" font-size="8.5" font-style="italic">Selección</text>
-    <text x="39.5" y="75" fill="#ffdb89" font-size="9" font-style="italic">Especial</text>
-  </g>
-  <g shape-rendering="crispEdges">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112" shape-rendering="crispEdges">
+<rect x="13" y="105" width="68" height="3" fill="#060c1c"/>
+<rect x="19" y="108" width="72" height="2" fill="#060c1c"/>
+<path fill="#090d1c" d="M20 107V10h2V6h3V4h49v2h4v4h2v97h-2v2H22v-2z"/>
+<rect x="22" y="10" width="56" height="96" fill="#ca1521"/>
+<rect x="24" y="7" width="52" height="5" fill="#a01125"/>
+<rect x="27" y="6" width="46" height="2" fill="#a01125"/>
+<rect x="28" y="7" width="30" height="1" fill="#ffffff77"/>
+<rect x="22" y="105" width="56" height="2" fill="#a01125"/>
+<path fill="#211b1a" d="M58 6h15v1h3v3h2v97H59V60h-1Z"/>
+<rect x="61" y="9" width="15" height="97" fill="#161413"/>
+<rect x="22" y="24" width="56" height="9" fill="#c89e39"/>
+<rect x="22" y="25" width="56" height="7" fill="#1e5889"/>
+<rect x="26" y="26" width="42" height="1" fill="#2775a2"/>
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="30" font-size="5" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" fill="#ffda74" textLength="36" lengthAdjust="spacingAndGlyphs" font-style="italic">Selección Especial</text>
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="51" y="38" font-size="4.7" font-family="Arial, sans-serif" font-weight="bold" fill="#ffda74" textLength="31" lengthAdjust="spacingAndGlyphs" >YERBA MATE</text>
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="51" y="41" font-size="2" font-family="Arial, sans-serif" font-weight="bold" fill="#fff3cb" textLength="22" lengthAdjust="spacingAndGlyphs" >ELABORADA CON PALO</text>
+<rect x="63" y="43" width="10" height="12" fill="#b9802d"/>
+<rect x="64" y="44" width="8" height="10" fill="#1c5071"/>
+<path fill="#ba2120" d="M64 46h3v1h2v-1h3v3l-4 4-4-4z"/>
+<path stroke="#493c1e" stroke-width="1.6" fill="none" d="M27 93L29 45M29 57l-6-8M28 73l-5-6M28 81l8-7"/>
+<g transform="translate(28 54) rotate(-67) scale(0.7)">
+<path fill="#486720" d="M0 0v-7h2v-4h3v-3h4v-2h7v6h-2v4h-3v3H6v2H3v1Z"/>
+<path stroke="#95a743" stroke-width="1" fill="none" d="M0 0l13-13M4-4v-6M8-8h5"/>
+</g>
+<g transform="translate(28 61) rotate(12) scale(0.7)">
+<path fill="#50812d" d="M0 0v-7h2v-4h3v-3h4v-2h7v6h-2v4h-3v3H6v2H3v1Z"/>
+<path stroke="#95a743" stroke-width="1" fill="none" d="M0 0l13-13M4-4v-6M8-8h5"/>
+</g>
+<g transform="translate(28 68) rotate(-67) scale(0.7)">
+<path fill="#486720" d="M0 0v-7h2v-4h3v-3h4v-2h7v6h-2v4h-3v3H6v2H3v1Z"/>
+<path stroke="#95a743" stroke-width="1" fill="none" d="M0 0l13-13M4-4v-6M8-8h5"/>
+</g>
+<g transform="translate(28 75) rotate(12) scale(0.7)">
+<path fill="#50812d" d="M0 0v-7h2v-4h3v-3h4v-2h7v6h-2v4h-3v3H6v2H3v1Z"/>
+<path stroke="#95a743" stroke-width="1" fill="none" d="M0 0l13-13M4-4v-6M8-8h5"/>
+</g>
+<g transform="translate(28 82) rotate(-67) scale(0.7)">
+<path fill="#486720" d="M0 0v-7h2v-4h3v-3h4v-2h7v6h-2v4h-3v3H6v2H3v1Z"/>
+<path stroke="#95a743" stroke-width="1" fill="none" d="M0 0l13-13M4-4v-6M8-8h5"/>
+</g>
+<g transform="translate(28 89) rotate(12) scale(0.7)">
+<path fill="#50812d" d="M0 0v-7h2v-4h3v-3h4v-2h7v6h-2v4h-3v3H6v2H3v1Z"/>
+<path stroke="#95a743" stroke-width="1" fill="none" d="M0 0l13-13M4-4v-6M8-8h5"/>
+</g>
+<g transform="translate(50 63) rotate(-75) scale(0.48)">
+<path fill="#437521" d="M0 0v-7h2v-4h3v-3h4v-2h7v6h-2v4h-3v3H6v2H3v1Z"/>
+<path stroke="#aca738" stroke-width="1" fill="none" d="M0 0l13-13M4-4v-6M8-8h5"/>
+</g>
+<g transform="translate(50 63) rotate(-16) scale(0.48)">
+<path fill="#437521" d="M0 0v-7h2v-4h3v-3h4v-2h7v6h-2v4h-3v3H6v2H3v1Z"/>
+<path stroke="#aca738" stroke-width="1" fill="none" d="M0 0l13-13M4-4v-6M8-8h5"/>
+</g>
+<g transform="translate(50 63) rotate(43) scale(0.48)">
+<path fill="#437521" d="M0 0v-7h2v-4h3v-3h4v-2h7v6h-2v4h-3v3H6v2H3v1Z"/>
+<path stroke="#aca738" stroke-width="1" fill="none" d="M0 0l13-13M4-4v-6M8-8h5"/>
+</g>
+<path fill="#631d26" d="M43 55h3v-3h8v2h3v6h-3v3h-8v-3h-3z"/>
+<path fill="#ffad65" d="M44 55h4v-2h5v2h-4v2h4v-2h3v4h-3v2h-5v-3h-4z"/>
+<rect x="48" y="58" width="4" height="1" fill="#ad3327"/>
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="81" font-size="13" font-family="Arial, sans-serif" font-weight="bold" fill="#551d13" textLength="49" lengthAdjust="spacingAndGlyphs" >ROSAMONTE</text>
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="80" font-size="13" font-family="Arial, sans-serif" font-weight="bold" fill="#ffda74" textLength="49" lengthAdjust="spacingAndGlyphs" >ROSAMONTE</text>
+<path fill="#ffda74" d="M40 87h4v-1h3v2h-3v1h-3zM48 87h2v-2h1v2h2v1h-2v2h-1v-2h-2zM54 86h3v1h4l-1 2h-3v-1h-3z"/>
+<rect x="22" y="97" width="56" height="1" fill="#ffda74"/>
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="49" y="95" font-size="2.7" font-family="Arial, sans-serif" font-weight="bold" fill="#ffda74" textLength="39" lengthAdjust="spacingAndGlyphs" >INDUSTRIA ARGENTINA    1000 g</text>
+<path fill="#0003" d="M22 11h6l-3 7v85h3v4h-6zM78 10h-4v5h2v85h-4v7h6zM29 103h34v2H29z"/>
+<path fill="#fff3" d="M26 19h1v60h-1zM26 90h1v7h-1zM28 11h26v1H28zM25 101h5v1h-5z"/>
+<g transform="translate(30 34) scale(.71)">  <g shape-rendering="crispEdges">
     <!-- Mate with a steel rim and bombilla -->
     <path fill="#080b14" d="M58 79h3v-4h9v-3h7v-9h3v-8h4v-7h11v6h-6v6h-3v7h-3v9h7v5h3v16h-4v5h-5v3H64v-3h-4v-5h-4V82h2z"/>
     <path fill="#9aabb4" d="M75 79h5V66h4v-8h3v-6h7v-3h-9v6h-3v8h-4v9h-3z"/>
@@ -45,4 +78,5 @@
     <path fill="#a8bac6" d="M60 80h29v5H60zM65 100h19v3H65z"/>
     <path fill="#fff5d7" d="M61 80h17v3H61zM66 100h9v2h-9zM62 87h3v4h-3z"/>
   </g>
+</g>
 </svg>
