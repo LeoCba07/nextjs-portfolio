@@ -1,11 +1,54 @@
 import assert from 'node:assert/strict'
 import puppeteer from 'puppeteer'
+import { pages } from '../src/portfolio/pages.mjs'
+
+function expectedURL(hash) {
+  const key = hash.replace(/^en\//, '')
+  const page = pages.find(p => p.key === key) || pages.find(p => key.startsWith(p.key + '/'))
+  const suffix = key.slice(page.key.length + 1)
+  return page.paths[Number(hash.startsWith('en/'))] + (suffix ? '#' + suffix : '')
+}
 
 // Exercise the real static document in the local Next server. Keep profile
 // services and external links out of layout and navigation checks.
 const port = Number(process.env.PORTFOLIO_LOCAL_PORT || 3000)
 assert(Number.isInteger(port) && port > 0 && port < 65536)
 const base = 'http://127.0.0.1:' + port + '/'
+
+async function checkIndex() {
+  const site = 'https://leandrotrabucco.me'
+  const get = async path => {
+    const res = await fetch(new URL(path, base), {redirect:'manual'})
+    assert.equal(res.status, 200, path)
+    assert.doesNotMatch(res.headers.get('x-robots-tag') || '', /noindex/i)
+    return res.text()
+  }
+  const sitemap = await get('/sitemap.xml')
+  assert.ok((await get('/robots.txt')).includes('Sitemap: ' + site + '/sitemap.xml'))
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
+  const paths = ['/', ...pages.flatMap(p => p.paths)]
+  assert.deepEqual(urls.sort(), paths.map(path => site + path).sort())
+  for (const path of paths) {
+    const page = path === '/' ? pages[0] : pages.find(p => p.paths.includes(path))
+    const en = path.startsWith('/en')
+    const html = await get(path)
+    assert.ok(html.includes('<html lang="' + (en ? 'en' : 'es-AR') + '">'), path)
+    assert.ok(html.includes('rel="canonical" href="' + site + path + '"'), path)
+    assert.ok(html.includes('property="og:url" content="' + site + path + '"'), path)
+    assert.doesNotMatch(html, /noindex|<!--(data|metadata|plain)-->/i)
+    for (const [i, code] of ['es','en'].entries()) {
+      assert.ok(html.includes('hreflang="' + code + '" href="' + site + page.paths[i] + '"'), path)
+    }
+    const description = page.descriptions[Number(en)]
+    for (const key of ['description','og:description','twitter:description']) {
+      assert.ok(html.includes('"' + key + '" content="' + description + '"'), path)
+    }
+    const fallback = html.match(/<article id="plain">([\s\S]+?)<\/article>/)?.[1] || ''
+    for (const other of pages) assert.ok(fallback.includes('href="' + other.paths[Number(en)] + '"'), path)
+  }
+  assert.equal((await fetch(base + 'en/projects/no-such-project')).status, 404)
+}
+await checkIndex()
 // Exercise history restores even when the phone has evicted the previous page.
 const browser = await puppeteer.launch({ headless: true, args: ['--disable-back-forward-cache'] })
 const errors = []
@@ -50,9 +93,70 @@ try {
     await settle()
   }
   async function at(hash) {
-    await page.waitForFunction(h => location.hash === '#' + h, {}, hash)
+    await page.waitForFunction(url => location.pathname + location.hash === url, {}, expectedURL(hash))
     await settle()
   }
+  // The URL overrides the stored language. Going Back keeps an explicit
+  // language switch, and reloads must resolve without a fragment.
+  await page.goto(base + 'en/projects')
+  await page.waitForSelector('a[href="/en/projects/el-alto"]')
+  await click('.product[href="/en/projects/el-alto"]')
+  await at('en/proyectos/el-alto')
+  await click('#nav .language')
+  await at('proyectos/el-alto')
+  assert.equal(await page.$eval('link[rel="canonical"]', el => el.href), 'https://leandrotrabucco.me/es/proyectos/el-alto')
+  await page.goBack()
+  await at('proyectos')
+  await page.goForward()
+  await at('proyectos/el-alto')
+  await page.reload()
+  await page.waitForSelector('.case')
+  assert.equal(await page.evaluate(() => document.title), 'El Alto · Leandro Trabucco')
+  // A project note belongs to the current case, even across a language switch.
+  // Reading one must not create an extra navigation step or open a modal.
+  for (const [slug,width,height,illustration] of [
+    ['agile',1440,900,'.keyStrip'], ['el-alto',320,568,'.qaSteps'],
+    ['calibrar',390,844,'.stockFlow'], ['jidou-navi',390,664,'.photoPin'],
+  ]) {
+    const route = 'proyectos/' + slug
+    await open(route,width,height)
+    assert.equal(await page.$('#skipIntro, .projectStory[open]'), null)
+    assert.equal(await page.$eval('.case .contribution strong', el => el.textContent), 'Mi aporte')
+    const length = await page.evaluate(() => history.length)
+    if (width < 500) await page.tap('.projectStory summary')
+    else {
+      await page.focus('.projectStory summary')
+      await page.keyboard.press('Enter')
+    }
+    await page.waitForFunction(slug => history.state?.story === slug, {}, slug)
+    await settle()
+    assert.ok(await page.$eval('.projectStory[open] ' + illustration, el => {
+      const r = el.getBoundingClientRect()
+      return r.width && r.top > 0 && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth + 1
+    }), 'Clipped story on ' + slug)
+    assert.equal(await page.$('dialog[open]'), null)
+    if (slug === 'agile') assert.deepEqual(await page.$$eval('.keyStrip kbd', els => els.map(e => e.textContent)), ['F3','F6','Enter'])
+    if (slug === 'el-alto') {
+      const links = await page.$$eval('.qaSteps a', els => els.map(el => el.href))
+      assert.equal(links.length,4)
+      assert.ok(links.every((url,i) => url.startsWith('https://github.com/LeoCba07/el-alto-website/' + ['issues/','blob/','pull/','actions/runs/'][i])))
+    }
+    await click('#nav .language')
+    await at('en/' + route)
+    assert.equal(await page.$eval('.case .contribution strong', el => el.textContent), 'My role')
+    assert.ok(await page.$('.projectStory[open] ' + illustration))
+    if (width < 500) assert.ok(await page.$eval('.storyBody', el =>
+      el.getBoundingClientRect().bottom <= document.querySelector('#phoneActions .back').getBoundingClientRect().top
+    ), 'Phone controls cover the translated note on ' + slug)
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !history.state?.story && document.activeElement.matches('.projectStory summary'))
+    await at('en/' + route)
+    assert.equal(await page.evaluate(() => history.length), length)
+  }
+  await open('contacto',390,844)
+  assert.match(await page.$eval('.contact .available', el => el.textContent), /remotas/)
+  await open('inicio',390,844)
+  assert.equal(await page.$('#skipIntro, body.arrival'),null)
   async function checkCamera(route) {
     const occluded = await page.evaluate(() => {
       const controls = [...document.querySelectorAll('#tools .controls button')]
@@ -130,6 +234,8 @@ try {
       await at(lobby + 'lobby')
       await open(lang + 'hobbies' + explore + 'libros', width, height)
       await checkCamera('Bookshelf ' + width)
+      assert.equal(await page.$$eval('.volumes .bookFace', els => els.length), 4)
+      assert.equal(await page.$('.volumes a'), null)
     }
     await open(lang + 'hobbies' + explore + 'gym', 480, 320)
     assert.ok(await page.$eval('#noteTitle', el => {
@@ -274,7 +380,7 @@ try {
   await checkInset('#index button', 47, 0, 34, 0)
   await page.touchscreen.tap(54, 218)
   await settle()
-  assert.ok(await page.$eval('#index', el => el.hidden && location.hash === '#en/proyectos'))
+  assert.ok(await page.$eval('#index', el => el.hidden && location.pathname === '/en/projects'))
   await page.tap('#menu')
   await page.tap('#index [data-go="4"]')
   await at('en/hobbies')
@@ -285,7 +391,7 @@ try {
   await checkInset('#phoneActions .sceneBack, #menu', 47, 0, 34, 0)
   await page.touchscreen.tap(185, 782)
   await settle()
-  assert.equal(await page.evaluate(() => location.hash), '#en/hobbies/explore/american-idiot')
+  assert.equal(await page.evaluate(() => location.pathname + location.hash), '/en/hobbies#explore/american-idiot')
   await page.tap('#phoneActions .sceneBack')
   await at('en/hobbies')
 
@@ -495,26 +601,18 @@ try {
   await page.waitForFunction(() => document.querySelector('#scene .world')?.src.endsWith('/me1r47.webp'))
   await finger.end()
   await settle()
-  assert.equal(await page.evaluate(() => location.hash), '#hobbies')
+  assert.equal(await page.evaluate(() => location.pathname + location.hash), '/es/hobbies')
   await page.tap('#scene [data-object=books] b')
   await at('hobbies/explorar/libros')
   await page.tap('[data-act=nextNote]')
   await at('hobbies/explorar/american-idiot')
   await page.tap('[data-act=prevNote]')
   await at('hobbies/explorar/libros')
-  // Most of the shelf consists of links. Taps still belong to the
-  // book, but swiping over a cover must not open another site.
-  await page.evaluate(() => {
-    window.bookClicks = 0
-    document.querySelector('#annotation .favorite a').addEventListener('click', e => {
-      e.preventDefault()
-      window.bookClicks++
-    })
-  })
-  const cover = '#annotation .favorite a img'
+  // Covers are illustrations. A tap stays put, a swipe switches notes.
+  const cover = '#annotation .favorite .cover img'
   await page.tap(cover)
   await settle()
-  assert.equal(await page.evaluate(() => window.bookClicks), 1)
+  await at('hobbies/explorar/libros')
   const book = await page.$eval(cover, el => {
     const r = el.getBoundingClientRect()
     return [Math.round(r.x + r.width/2), Math.round(r.y + r.height/2)]
@@ -523,7 +621,33 @@ try {
   await overCover.move(book[0] + 100, book[1] - 2)
   await overCover.end()
   await at('hobbies/explorar/jidou-navi')
-  assert.equal(await page.evaluate(() => window.bookClicks), 1)
+  const handles = new Set()
+  for (let i = 0; i < 5; i++) {
+    await page.$eval('[data-member] img', img => img.decode())
+    handles.add(await page.$eval('[data-member] b', el => el.textContent))
+    await page.tap('[data-member]')
+  }
+  assert.equal(handles.size, 5)
+
+  for (const [w,h] of [[1440,900],[1280,720],[390,844],[568,320]]) {
+    await open('en/hobbies/explore/american-idiot', w, h)
+    await page.waitForFunction(() => [...document.querySelectorAll('.music img')].every(img => img.naturalWidth))
+    assert.equal(await page.$$eval('.bands img', logos => logos.length), 7)
+    assert.ok(await page.$eval('.item-album .noteBody', el =>
+      el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1
+    ), 'Music should fit without a private scroll area at ' + w)
+  }
+  await open('hobbies/explorar/gym',390,844)
+  for (const [rep,taps] of [3,3,4,4,5,5].entries()) {
+    for (let tap=0; tap<taps; tap++) {
+      assert.equal(await page.$('.pressSet .workouts'), null)
+      assert.equal(await page.$eval('.repCount strong', el => Number(el.textContent)), rep)
+      await page.tap('[data-press]')
+    }
+  }
+  await page.waitForSelector('.pressSet .workouts')
+  assert.equal(await page.$('[data-press]'), null)
+  assert.match(await page.$eval('.pressSet', el => el.textContent), /100 kg.*3 series de 6/)
 
   // Switching objects while zoomed should not hide the last object when
   // the desk expands after closing the detail.
@@ -567,16 +691,44 @@ try {
   await reply(initial, activity)
   assert.ok(await page.$eval(profile, (el, [x, y]) => el.contains(document.elementFromPoint(x,y)), profilePoint),
     'The profile moved out from under the finger while loading')
+  assert.ok(await page.$eval('.item-monitor .noteBody', el => el.scrollHeight <= el.clientHeight + 1))
   const chart = await page.$('.heat')
   const refresh = upcoming('github')
   await page.evaluate(() => window.dispatchEvent(new Event('online')))
   await reply(refresh, {...activity, checkedAt:new Date(checked-42000).toISOString(),
     commit:{...activity.commit,title:'Old commit'}})
   assert.equal(await page.$eval('.lastPush > span', el => el.textContent), 'Newer commit')
+  assert.equal(await page.$eval(profile, el => el.href), 'https://github.com/LeoCba07')
+  assert.match(await page.$eval(profile, el => el.textContent), /Follow me on GitHub/)
+  await page.focus('.lastPush')
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.commitAside')).opacity === '1')
   assert.ok(await chart.evaluate(el => el.isConnected))
   const controller = upcoming('steam')
   await page.tap('[data-act=nextNote]')
   await at('en/hobbies/explore/mate-y-cafe')
+  for (const [kind, packs] of [['yerba',['nobleza','barbacua','rosamonte']],['coffee',['pike','lion','cincoHispanos']]]) {
+    const selector = '[data-brew='+kind+']'
+    const point = await page.$eval(selector, el => {
+      const r=el.getBoundingClientRect()
+      return [r.x+r.width/2,r.y+r.height/2]
+    })
+    for (const pack of packs) {
+      await page.touchscreen.tap(...point)
+      await page.waitForFunction((s, name) => {
+        const image=document.querySelector(s+' img')
+        return image.src.endsWith('/'+name+'.svg') && image.complete && image.naturalWidth
+      }, {}, selector, pack)
+    }
+  }
+  assert.ok(await page.$eval('.item-mate .noteBody', async el => {
+    const pack=el.querySelector('[data-brew=coffee]')
+    for(let i=0;i<12;i++){
+      pack.click()
+      await new Promise(resolve => requestAnimationFrame(resolve))
+      if(el.scrollHeight>el.clientHeight+1 || el.scrollWidth>el.clientWidth+1)return false
+    }
+    return true
+  }), 'Changing coffee opened a nested scroll area')
   await page.tap('[data-act=nextNote]')
   await at('en/hobbies/explore/steam')
   await reply(controller, {recent:[{name:'Test',hours:'12.5'}],checkedAt:new Date().toISOString()})
@@ -586,6 +738,7 @@ try {
   await at('en/hobbies/explore/steam')
   await page.tap('#nav .language')
   await at('hobbies/explorar/steam')
+  assert.match(await page.$eval('.steamIdentity', el=>el.textContent), /Agregame en Steam/)
   assert.equal(await page.$eval('.playedGame span:last-child', el => el.textContent), '12,5 h')
   assert.equal(profileRequests.length, 3, 'An immediate return to Steam triggered another request')
   await page.setViewport({width:568, height:320, hasTouch:true})
@@ -692,11 +845,33 @@ try {
     assert.equal(await page.evaluate(() => document.activeElement.dataset.act), 'fold')
   }
 
-  // A card may never receive pointerleave when it becomes the main scene.
+  // Skip must not cover the last destination or send its tap there.
   await page.goto('about:blank')
   await page.emulateMediaFeatures([{ name:'prefers-reduced-motion', value:'no-preference' }])
+  for (const [w,h] of [[320,568],[568,320]]) {
+    await open('inicio',w,h)
+    assert.ok(await page.$eval('#skipIntro', el => {
+      const r = el.getBoundingClientRect()
+      const last = document.querySelector('#home [data-index="5"] .cap').getBoundingClientRect()
+      return r.bottom <= innerHeight && last.bottom <= r.top &&
+        document.querySelectorAll('.outline .detailInk path').length >= 6
+    }), 'Skip overlaps a place at ' + w)
+    await page.tap('#skipIntro')
+    await at('inicio')
+    assert.equal(await page.$('#skipIntro, body.arrival, .outline'),null)
+    await page.goto('about:blank')
+  }
+  // A card may never receive pointerleave when it becomes the main scene.
   await open('en/inicio', 1440, 900)
   assert.ok(await page.$('body.arrival'))
+  assert.equal(await page.$eval('#skipIntro', el => el.textContent),'Skip intro')
+  const inkGap=await page.evaluate(()=>{
+    const ink=[...document.querySelectorAll('#home .detailInk')].flatMap(el=>el.getAnimations())
+    const fills=[...document.querySelectorAll('#home .world')].flatMap(el=>el.getAnimations())
+    return Math.min(...fills.map(a=>a.effect.getTiming().delay)) -
+      Math.max(...ink.map(a=>a.effect.getComputedTiming().endTime))
+  })
+  assert.equal(inkGap,0,'Color should start as the last outline finishes')
   await page.keyboard.press('Escape')
   await leaveAndReturn('en/inicio')
   assert.equal(await page.$('body.arrival'), null, 'Intro replayed when returning home')
@@ -714,8 +889,112 @@ try {
   await at('en/inicio')
   await page.waitForFunction(() => document.getAnimations().length === 0)
   await hover(.75)
+
+  // One press lifts only part of the weight. If the player stops, the
+  // fill and the bar must return to the starting position together.
+  await open('hobbies/explorar/gym',390,844)
+  await page.waitForFunction(() => !document.getAnimations().length)
+  const gauge = '.effort'
+  await page.tap(gauge)
+  await page.waitForFunction(s => parseFloat(document.querySelector(s).style.getPropertyValue('--load')) > 15, {}, gauge)
+  await page.waitForFunction(s => parseFloat(document.querySelector(s).style.getPropertyValue('--load')) === 0, {}, gauge)
+  assert.equal(await page.$eval('.repCount strong', el=>el.textContent),'0')
+  assert.equal(await page.$eval('.liftFilm', el=>el.style.backgroundPositionY),'0%')
+  await page.$eval('[data-press]', button=>{for(let i=0;i<3;i++)button.click()})
+  await page.waitForFunction(() => document.querySelector('.repCount strong').textContent==='1')
+  await open('hobbies/explorar/mate-y-cafe',1440,740)
+  await page.waitForFunction(() => !document.getAnimations().length)
+  assert.ok(await page.$eval('.item-mate .noteBody', async box => {
+    const pack=box.querySelector('[data-brew=coffee]')
+    for(let i=0;i<12;i++){
+      pack.click()
+      await new Promise(resolve=>requestAnimationFrame(resolve))
+      if(pack.querySelector('img').getAnimations().length>1 || box.scrollHeight>box.clientHeight+1)return false
+    }
+    return true
+  }), 'Coffee swaps stacked animations or added a scrollbar')
+  await open('hobbies/explorar/american-idiot',1440,800)
+  assert.ok(await page.$eval('.record .snapshot', img => !img.getAnimations().length && getComputedStyle(img).transform!=='none'))
+
+  // Walking shots are local to a single pin. Nothing should start downloading
+  // during the intro, on entering Explore or with reduced motion enabled.
+  const requested = new Set()
+  page.on('request', r => {
+    if (r.url().endsWith('.mp4')) requested.add(r.url().split('/').pop())
+  })
+  await open('contacto/explorar', 390, 844)
+  assert.equal(requested.size, 0)
+  const playing = () => page.waitForFunction(() => {
+    const v = document.querySelector('#annotation video')
+    return v?.closest('.walkthrough.ready') && v.muted && v.playsInline && v.videoWidth && v.currentTime > 0 && !v.paused
+  })
+  for (const [path, file, w, h] of [
+    ['contacto/explorar/bell-desk','recep1',390,844],
+    ['contacto/explorar/aibo','aibo',390,844],
+    ['en/contacto/explore/bicicletas','bikes',1440,900],
+    ['sobre-mi/explorar/caja','cajan',375,812],
+    ['en/proyectos/explore/llaves','keys',568,320],
+    ['proyectos/explorar/barra','medb',390,844],
+    ['en/experiencia/explore/lobby','lobby',1440,900],
+    ['experiencia/explorar/isla','island',844,390],
+    ['en/educacion/explore/descansos','teppan',390,844],
+    ['educacion/explorar/entrada','entrada',1440,900],
+  ]) {
+    requested.clear()
+    await open(path,w,h)
+    await playing()
+    assert.deepEqual([...requested], [file+'Motion.mp4'], path)
+    const box = await page.$eval('#annotation video', el => {
+      const {width,height} = el.getBoundingClientRect()
+      return {width,height}
+    })
+    assert.ok(box.width > 100 && Math.abs(box.width - box.height * 792 / 544) < 2, path+JSON.stringify(box))
+  }
+  const toggle = '#annotation .walkthrough button'
+  await page.waitForFunction(() => !document.getAnimations().length)
+  await click(toggle)
+  assert.ok(await page.$eval('#annotation video', v => v.paused))
+  await click(toggle)
+  await playing()
+  await page.$eval('#annotation video', v => { v.currentTime = v.duration - .05 })
+  await page.waitForSelector('.walkthrough.ended')
+  await click(toggle)
+  await playing()
+  assert.ok(await page.$eval('#annotation video', v => v.currentTime < 1))
+  await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}])
+  await expectShot('#annotation img.snapshot', base + 'escenas/a/entrada.webp')
+  assert.equal(await page.$('#annotation video'), null)
+  requested.clear()
+  await open('contacto/explorar/bicicletas',390,844)
+  await expectShot('#annotation img.snapshot', base + 'escenas/a/bikes.webp')
+  assert.equal(requested.size, 0)
+  // A dropped video request should leave the marker usable. A swipe across
+  // that fallback and a second swipe over a playing video both change pins.
+  failedFrame = 'bikesMotion.mp4'
+  const failures = blocked
+  await page.setCacheEnabled(false)
+  await Promise.all([
+    page.waitForRequest(r => r.url().endsWith('/' + failedFrame)),
+    page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}]),
+  ])
+  await page.waitForFunction(() => !document.querySelector('#annotation video'))
+  await expectShot('#annotation img.snapshot', base + 'escenas/a/bikes.webp')
+  assert.ok(blocked > failures)
+  failedFrame = ''
+  for (const [distance, destination] of [[80, 'bell-desk'],[-80, 'bicicletas'],[-80, 'aibo'],[-80, 'bell-desk']]) {
+    await page.waitForFunction(() => !document.getAnimations().length)
+    const point = await page.$eval('#annotation .snapshot', el => {
+      const box = el.getBoundingClientRect()
+      return [Math.round(box.x + box.width/2), Math.round(box.y + box.height/2)]
+    })
+    const swipe = await page.touchscreen.touchStart(...point)
+    await swipe.move(point[0] + distance, point[1])
+    await swipe.end()
+    await at('contacto/explorar/' + destination)
+    await playing()
+  }
   assert.deepEqual(errors, [])
-  console.log('Passed', views, 'local views plus touch, focus, gallery, inquiry, profile, history and day/night checks.')
+  console.log('Passed', views, 'local views plus touch, focus, gallery, inquiry, profile, history, walkthrough and day/night checks.')
 } finally {
   await browser.close()
 }

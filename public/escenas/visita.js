@@ -16,8 +16,8 @@ const places = [
     pins: [[.52694011, .80154262, .04, 'tren'], [.57786122, .51656958, 1.436, 'cajan']],
     noteTitle: ['El fin del turno', 'End of my shift'],
     memory: [
-      'Cuando escuchaba el tren de la mañana ya sabía que me faltaba poco para irme a dormir.',
-      'When I heard the morning train, I knew I’d be home in bed soon.',
+      'El tren de la mañana me avisaba que ya terminaba mi turno.',
+      'The morning train meant my shift was almost over.',
     ],
   },
   {
@@ -31,8 +31,8 @@ const places = [
     pins: [[.44142786, .55004048, 1.1, 'medb'], [.72272915, .64160726, 1, 'keys']],
     noteTitle: ['Mi lado de la barra', 'My side of the bar'],
     memory: [
-      'A veces entraba a las 7 de la mañana y salía a las 10 de la noche. El desayuno acá era tranquilo. A la hora de la cena, en Rainbow Café era un quilombo.',
-      'Some days I’d start at 7 in the morning and finish at 10 at night. Breakfast here was quiet. Dinner over at Rainbow Café was chaos.',
+      'A veces me tocaba la barra. Atendía las mesas del desayuno buffet en Café Med y, en plena hora pico de la cena, cruzaba al restaurante para emplatar o recibir a la gente.',
+      'Some days I worked the bar. I waited tables at Café Med’s breakfast buffet, then headed over to the restaurant to plate dishes or greet guests during the dinner rush.',
     ],
   },
   {
@@ -47,8 +47,8 @@ const places = [
     pins: [[.5976811, .3023674, 1.117, 'lobby'], [.43035, .26524, 1.45, 'island']],
     noteTitle: ['En recepción', 'At the front desk'],
     memory: [
-      'A la tarde, cuando entraba el sol, así se veía el lobby desde mi lado del mostrador.',
-      'This is how the lobby looked from my side of the desk when the afternoon sun came in.',
+      'Era el único extranjero de la empresa. Por eso solía atender a los huéspedes que venían de otros países y me encargaba de los pedidos de conserjería.',
+      'I was the only person at the company from outside Japan, so I usually looked after international guests and handled concierge requests.',
     ],
   },
   {
@@ -62,8 +62,8 @@ const places = [
     pins: [[.36, .353, .96, 'teppan'], [.69655, .65685, .48, 'entrada']],
     noteTitle: ['En los descansos', 'On my breaks'],
     memory: [
-      'La barra de la ventana casi siempre estaba libre. Ahí comíamos, cerrábamos la caja y, cuando me quedaban dos o tres horas entre turnos, me instalaba con la compu.',
-      'The counter by the window was almost always empty. We ate there and counted the till at closing. I’d sit there with my laptop for two or three hours on my break.',
+      'Tenía dos horas entre turnos y volver a casa en bici me llevaba 45 minutos en subida. Me quedaba acá con la compu, estudiando japonés y programación.',
+      'I had two hours between shifts and a 45-minute uphill bike ride home. I’d stay here with my laptop and study Japanese and programming.',
     ],
   },
   {
@@ -90,39 +90,57 @@ const places = [
     key: 'h9',
     angle: 8,
     coverTurn: -11,
-    pins: [[.40179,.35983,.93,'recep1'],[.47988,.76109,.64,'bikes']],
+    // The laptop, street-side bike and red bench across from the desk.
+    pins: [[.423562,.392755,1.17,'recep1'],[.47988,.76109,.64,'bikes'],[.620253,.688845,.48,'aibo']],
     noteTitle: ['El bell desk', 'The bell desk'],
     memory: [
-      'En mi último laburo en Japón, cuando se complicaba algo con el sistema del hotel, muchas veces me llamaban a mí antes de llamar a IT.',
-      'At my last job in Japan, when someone had trouble with the hotel software they’d often call me before they called IT.',
+      'Todavía me acuerdo del aroma a hierba limón, pimienta negra y miel. Había arte en cada rincón. Acá hice amigos para toda la vida. Con ellos aprendí cuánto trabajo en equipo hay detrás de un servicio impecable.',
+      'I can still smell the lemongrass, black pepper and honey. There was art around every corner. I made lifelong friends here. They taught me how much teamwork goes into making great service look effortless.',
     ],
   },
 ]
 const closeUps = {
   cajan: {
     noteTitle: ['El primer café', 'Morning coffee'],
-    memory: ['Apenas abría el ServiCompras, caían los productores a tomar un café antes de salir para el campo.',
-      'As soon as the station café opened, farmers would stop in for coffee on their way to the fields.'],
+    memory: [
+      'A la mañana les preparaba café a los que salían para el campo.',
+      'I made coffee for farmers on their way to the fields.',
+    ],
   },
   keys: {
     noteTitle: ['Las mesas', 'Window seats'],
-    memory: ['De las mañanas en Café Med me quedó el ruido de la gente tecleando en las notebooks.',
-      'One sound I remember from mornings at Café Med is people typing on their laptops.'],
+    memory: [
+      'Lo que más recuerdo de Café Med es el sonido de los teclados. Veía a la gente trabajar desde ahí y pensaba «algún día voy a tener esa flexibilidad».',
+      'What I remember most about Café Med is the sound of typing. I’d watch people working remotely from their tables and think, “Someday I’ll have that kind of flexibility.”',
+    ],
   },
   island: {
-    noteTitle: ['El mapa', 'Island map'],
-    memory: ['Viví en Miyakojima de junio de 2023 a junio de 2024. Cuando dibujé el hotel de memoria, me acordaba hasta de qué lado de la columna estaba el mapa.',
-      'I lived on Miyakojima from June 2023 to June 2024. When I drew the hotel from memory, I could still picture which side of the pillar the map was on.'],
+    noteTitle: ['Miyakojima', 'Miyakojima'],
+    memory: [
+      'Viví un año en Miyakojima. Unas 55.000 personas viven entre todas sus islas. La principal se cruza en auto en 45 minutos y, para mí, tiene las playas más lindas de Japón.',
+      'I lived in Miyakojima for a year. About 55,000 people live across these islands. You can drive across the main one in 45 minutes. I still think it has the best beaches in Japan.',
+    ],
   },
   entrada: {
-    noteTitle: ['En bici', 'By bike'],
-    memory: ['Me iba a laburar en bici desde cerca de la playa de Sunayama. Entraba tipo nueve de la mañana y salía como a las once y media de la noche.',
-      'I rode to work from near Sunayama Beach. I’d get in around 9 a.m. and leave around 11:30 p.m.'],
+    noteTitle: ['Omotenashi', 'Omotenashi'],
+    memory: [
+      'Mi primer trabajo en una empresa 100 % japonesa fue en una isla remota. Tuve que adaptarme rápido. Ahí aprendí lo que es el omotenashi, anticiparte a lo que necesita un cliente antes de que te lo pida.',
+      'My first job at an entirely Japanese company was on a remote island. I had to adapt fast. This is where I learned about omotenashi, the art of anticipating what a guest needs before they ask.',
+    ],
   },
   bikes: {
     noteTitle: ['Las bicis', 'Bicycles'],
-    memory: ['Entre la puerta de la calle y la obra de arte había apenas lugar para las bicis del hotel.',
-      'The hotel bikes just fit between the street door and the artwork.'],
+    memory: [
+      'Me quedé con ganas de dar una vuelta por Ginza en una de estas bicis. Todavía la tengo pendiente.',
+      'I still want to take one of these bikes for a spin around Ginza.',
+    ],
+  },
+  aibo: {
+    noteTitle: ['El lobby', 'The lobby'],
+    memory: [
+      'El lobby estaba en el cuarto piso. Ahí, aibo, el perro robot del hotel, recibía a todos los huéspedes con una sonrisa.',
+      'The lobby was on the fourth floor. That’s where aibo, the hotel’s robot dog, greeted every guest with a smile.',
+    ],
   },
 }
 const links = {
@@ -132,92 +150,11 @@ const links = {
   jlrt: 'https://jlrt-software.com.ar',
   nihongo: 'https://github.com/LeoCba07/Nihongo-Hero',
 }
-const projects = [
-  {
-    title: 'Jidou Navi',
-    site: 'https://jidou-navi.vercel.app',
-    extra: ['Google Play', 'https://play.google.com/store/apps/details?id=com.jidounavi.app'],
-    summary: ["Mapa colaborativo de expendedoras en Japón","Community map of vending machines in Japan"],
-    copy: [
-      [
-        'Empecé Jidou Navi con un amigo de Le Wagon. Siempre que alguien venía a Japón me preguntaba dónde estaban las expendedoras raras que veía en redes. Queríamos que cualquiera pudiera encontrarlas en un mapa.',
-        'La comunidad suma máquinas con fotos, vota sus favoritas y ayuda a mantener el mapa actualizado. Al visitarlas, podés juntar sellos, puntos e insignias.',
-        'Desarrollé la mayor parte de la app para Android, desde el mapa y las búsquedas hasta el registro de visitas y las consultas en PostgreSQL.',
-      ],
-      [
-        'Friends visiting Japan kept asking where to find the unusual vending machines they’d seen online. A friend from Le Wagon and I started Jidou Navi to put them on a map.',
-        'People add machines with photos, vote for their favorites and help keep the map up to date. Visiting a machine earns you passport stamps, points and badges.',
-        'I built most of the Android app, including the map, search, check-ins and the PostgreSQL queries behind them.',
-      ],
-    ],
-  },
-  {
-    title: 'El Alto',
-    inquiryLabel: ['Consultar por un sitio web', 'Ask about a website'],
-    inquiry: ['¿Querés renovar tu sitio como hicimos con El Alto? Contame qué tenés en mente.', 'Thinking about a redesign like El Alto’s? Tell me about your site.'],
-    site: 'https://www.complejoelalto.com.ar',
-    repo: 'https://github.com/LeoCba07/el-alto-website',
-    qa: [
-      ['issues/21', 'Bug #21', 'Issue #21'],
-      ['blob/fe90e4fd5039cda5f071edd659be5726c074c971/e2e/home-widget.spec.ts#L97-L143', 'Pruebas', 'Tests'],
-      ['pull/24', 'PR #24', 'Fix #24'],
-      ['blob/main/.github/workflows/playwright.yml', 'CI', 'CI', 'GitHub Actions'],
-      ['actions/runs/41067454792', 'Resultado', 'Test run', 'Playwright'],
-    ],
-    jlrt: true,
-    summary: ["Identidad visual y sitio web para un complejo de cabañas","Visual identity and website for a cabin resort"],
-    copy: [
-      [
-        'El Alto es un complejo familiar de 12 cabañas en Tanti, Córdoba. En JLRT renovamos su identidad visual, actualizamos el logo y rediseñamos el sitio completo.',
-        'Los huéspedes pueden comparar las cabañas, ver fotos y tarifas por temporada y consultar disponibilidad por WhatsApp. Los dueños gestionan el contenido desde Sanity.',
-        'Me ocupé también de las pruebas automatizadas con Playwright. Corren en GitHub Actions con cada pull request.',
-      ],
-      [
-        'El Alto is a family-run resort with 12 cabins in Córdoba, Argentina. At JLRT we refreshed its visual identity, updated the logo and redesigned the entire website.',
-        'Guests can compare cabins, browse photos and seasonal rates, and ask about availability on WhatsApp. The owners manage the content in Sanity.',
-        'I also wrote automated tests with Playwright and set them up to run in GitHub Actions on every pull request.',
-      ],
-    ],
-  },
-  {
-    title: 'Calibr.ar',
-    inquiry: ['¿Te interesa Calibr.ar para tu taller? Contame cómo se organizan hoy.', 'Interested in Calibr.ar for your repair shop? Tell me how you run it today.'],
-    site: 'https://calibrar.vercel.app',
-    jlrt: true,
-    summary: ["CRM y gestión integral para talleres mecánicos","CRM and operations software for auto repair shops"],
-    copy: [
-      [
-        'Calibr.ar reúne la relación con cada cliente y el historial de sus vehículos en un solo lugar. El taller gestiona turnos, presupuestos y órdenes de reparación desde que entra el auto hasta que se entrega.',
-        'También incluye inventario de repuestos, facturación electrónica con ARCA, cuentas corrientes, pagos y cheques.',
-        'Definí el sistema de diseño y desarrollé buena parte de la interfaz, la lógica de agenda en PostgreSQL y las pruebas de concurrencia.',
-      ],
-      [
-        'Calibr.ar is a CRM for auto repair shops. It connects each customer to their vehicles and service history, from the first appointment and estimate through the work order and pickup.',
-        'Shops also manage parts inventory, electronic invoicing, customer balances, payments and checks.',
-        'I designed the interface, created the design system and built much of the front end. I also wrote the scheduling logic in PostgreSQL and the concurrency tests.',
-      ],
-    ],
-  },
-  {
-    title: 'Agile',
-    inquiry: ['¿Te interesa Agile para tu comercio? Contame cómo manejás las ventas y el stock.', 'Considering Agile for your store? Tell me how you handle sales and inventory.'],
-    site: 'https://agile-arg.vercel.app',
-    jlrt: true,
-    summary: ['Punto de venta y gestión de comercios','POS and store management'],
-    copy: [
-      [
-        'Agile es un punto de venta que sigue funcionando sin internet. Las cajas se sincronizan cuando vuelve la conexión y el dueño puede administrar el comercio desde el celular.',
-        'Incluye ventas minoristas y mayoristas, stock, precios, vencimientos, fiado y tesorería. Ahora estamos desarrollando la tienda online.',
-        'Desarrollé gran parte de la caja y del panel de administración. También trabajé en la sincronización de pagos, las migraciones de PostgreSQL y las pruebas previas a cada versión.',
-      ],
-      [
-        'Agile is a point-of-sale system that works offline. Registers sync when the connection returns, and owners can manage the store from their phones.',
-        'It covers retail and wholesale sales, inventory, pricing, expiration dates, customer tabs and cash flow. We’re now building the online store.',
-        'I built much of the checkout and admin dashboard. I also worked on payment sync, PostgreSQL migrations and testing before each release.',
-      ],
-    ],
-  },
-]
+const {projects, pages, site, imageAlt} = JSON.parse(document.getElementById('portfolioData').textContent)
+const slugs = projects.map(p => p.slug)
+const byKey = new Map(pages.map(p => [p.key, p]))
+const byPath = new Map(pages.flatMap(p => p.paths.map(path => [path, p])))
+document.getElementById('plain').remove()
 function companyRole() {
   return '<a class="roleLink" href="' + address(2, -1, 1) + '">JLRT Software</a>'
 }
@@ -265,15 +202,15 @@ function profile() {
     ))+
     '<div class="daily">'+
       techLine(['TypeScript','React','Next.js','PostgreSQL','Playwright','Postman'])+
-      '<p>'+t('Uso ','I use ')+
-        toolName('vscode','VS Code')+', '+toolName('codex','Codex')+t(' y ',' and ')+toolName('claudecode','Claude Code')+
-        t(' todos los días.', ' every day.')+'</p>'+
+      '<p class="workflow">'+t('Trabajo en ', 'I work in ')+toolName('vscode','VS Code')+
+        t('. Uso ', ' and use ')+toolName('codex','Codex')+t(' y ',' and ')+toolName('claudecode','Claude Code')+
+        t(' a diario.', ' every day.')+'</p>'+
     '</div>'+
     '<p class="spoken">' +
     ic('Languages') +
     t(
-      'Español nativo · Inglés C2 · Portugués B1 · Japonés N3',
-      'Spanish (native) · English C2 · Portuguese B1 · Japanese N3',
+      'Español nativo · Inglés C2 · Portugués A2 · Japonés N3',
+      'Spanish (native) · English C2 · Portuguese A2 · Japanese N3',
     ) +
     '</p>'
   )
@@ -284,10 +221,10 @@ function experience() {
       'ct',
       'Communities.Tech',
       t('QA Specialist y desarrollador full stack', 'QA Specialist & full-stack developer'),
-      t('Nov 2026 – hoy · Remoto desde Argentina para EE. UU.', 'Nov 2026 – present · Argentina, remote for a US team'),
+      t('Nov 2026 – hoy · Texas, EE. UU. (remoto desde Argentina)', 'Nov 2026 – present · Texas, USA (remote from Argentina)'),
       t(
-        'Soy el único QA del equipo de producto. En Classic, el sistema de contratación y liquidación de sueldos, pruebo cada cambio en su propio entorno. Recorro los flujos completos, pruebo las API con Postman y verifico los datos con SQL.',
-        'I’m the only QA specialist on the product team. For Classic, our staffing and payroll platform, I test each pull request in its own environment. I run end-to-end regression tests, check APIs in Postman and verify the data with SQL.',
+        'Soy el único QA del equipo de producto. Pruebo cada cambio en la plataforma de contratación y liquidación de sueldos en un entorno propio. Recorro los flujos completos, pruebo las API con Postman y verifico los datos con SQL.',
+        'I’m the only QA specialist on the product team. I test each change to our staffing and payroll platform in its own environment. I run end-to-end regression tests, check APIs in Postman and verify the data with SQL.',
       ) +
         '</p><p>' +
         t(
@@ -301,12 +238,12 @@ function experience() {
       t('Cofundador y desarrollador', 'Co-founder & developer'),
       t('Abr 2026 – hoy · Córdoba, Argentina', 'Apr 2026 – present · Córdoba, Argentina'),
       t(
-        'En mi ciudad vi a muchos negocios adaptarse a sistemas que les quedaban chicos. Por eso fundamos JLRT.',
-        'I saw local shops spend years working around outdated software. That’s why we started JLRT.'
+        'Fundamos JLRT para que los comercios de la zona puedan dejar atrás sistemas que les quedaron chicos sin perder años de información.',
+        'We started JLRT after watching local businesses work around software they’d outgrown. We want them to be able to switch systems without losing years of records.'
       ) +
       '</p><p>'+t(
-        'Diseñamos cada sistema con quienes lo usan. Queremos que nuestro trabajo les sirva por muchos años.',
-        'We design each system with the people who use it. I want it to serve our hometown for years.'
+        'Diseñamos cada sistema con quienes lo usan. Desarrollo las interfaces en React y TypeScript, la lógica de negocio en PostgreSQL y la sincronización de las cajas que operan sin conexión.',
+        'We design the software with the people who use it. I work on the interfaces in React and TypeScript, business logic in PostgreSQL and offline sync for cash registers.'
       ) +
         '<span class="joblinks">' +
         [2, 3, 1]
@@ -319,7 +256,6 @@ function experience() {
               '">' +
               logo('logo' + i) +
               projects[i].title +
-              (projects[i].qa ? ' · Playwright' : '') +
               ic('ArrowRight') +
               '</a>',
           )
@@ -328,30 +264,30 @@ function experience() {
     ) +
     '<section class="job past"><div>' + logo('hyatt', 'Hyatt') +
     '<div><h3>Hyatt Centric Ginza</h3><small>' +
-    t('Oct 2024 – oct 2025 · Tokio, Japón','Oct 2024 – Oct 2025 · Tokyo, Japan') +
+    jobDetails(t('Oct 2024 – oct 2025 · Tokio, Japón','Oct 2024 – Oct 2025 · Tokyo, Japan')) +
     '</small></div></div><strong>Front Office Host</strong>' +
     para(t(
-      'En la recepción de Ginza atendía a los huéspedes en japonés e inglés, desde la llegada hasta el check-out. También ayudaba al equipo a resolver problemas con el sistema del hotel.',
-      'I handled check-ins, check-outs and guest requests in Japanese and English. I also helped the front desk team troubleshoot the hotel’s software.',
+      'En recepción atendía en japonés e inglés. Usaba OPERA PMS para el check-in y el check-out, y cuando algo fallaba en el sistema, mis compañeros me llamaban para darles una mano.',
+      'I checked guests in and out using OPERA PMS and handled requests in Japanese and English. My teammates also came to me when they ran into trouble with the system.',
     )) +
     '<div class="earlier"><h3>' + t('Hotelería y gastronomía en Japón','Hospitality in Japan') +
-    '</h3><small>2022 – 2024</small></div>' +
+    '</h3><small><span class="period">2022 – 2024</span></small></div>' +
     para(t(
-      'En Tokio trabajé en dos restaurantes del Tokyo American Club. En Miyakojima, Okinawa, pasé a la recepción del Hotel Locus y a la atención al público y el cierre de caja en Yukishio Steak.',
+      'En Tokio atendía a los socios del Tokyo American Club en dos de sus restaurantes. Después me mudé a Miyakojima, en Okinawa. Ahí trabajé en la recepción del Hotel Locus y en Yukishio Steak, donde recibía a los clientes y cerraba la caja.',
       'I served members at two restaurants in the Tokyo American Club. On Miyakojima, Okinawa, I worked the front desk at Hotel Locus and handled guest seating and end-of-day cash reconciliation at Yukishio Steak.',
     )) +
-    '<div class="marks">' + ['tac','uds','nova'].map((k,i)=>logo(k,['Tokyo American Club','Okinawa UDS','NOVA'][i])).join('') +
+    '<div class="marks">' + previousEmployers() +
     '</div>' +
     '<a class="stationShift" href="' + address(0) + t('/explorar','/explore') + '" title="' +
     t('Explorar la estación', 'Explore the gas station') + '">' +
-    img(coverKey(places[0])) +
+    '<span class="ypfMark"><img src="/escenas/a/ypf.svg" alt=""></span>' +
     '<div><h3>YPF · Oncativo, Argentina</h3><small>' +
-    t('Abr – oct 2021 · Por contrato', 'Apr – Oct 2021 · Contract') +
+    jobDetails(t('Abr – oct 2021 · Contrato', 'Apr – Oct 2021 · Contract')) +
     '</small></div>' + ic('ArrowRight') + '</a>' +
     '<strong>' + t('Encargado de turno', 'Shift Leader') + '</strong>' +
     para(t(
-      'Coordinaba el turno, manejaba la caja y capacitaba al equipo en atención al cliente.',
-      'I ran shifts, handled cash and trained the team in customer service.',
+      'Coordinaba el turno, manejaba la caja y atendía a los clientes en hora pico. De paso, me volví inmune al olor a nafta.',
+      'I led shifts, ran the register and served customers through the rush. Somewhere along the way, I became immune to the smell of gasoline.',
     )) + '</section>'
   )
 }
@@ -391,7 +327,9 @@ function contact() {
   const subject = project ? '?subject=' + encodeURIComponent(t('Consulta sobre ', 'Question about ') + project.title) : ''
   return (
     '<div class="contact"><div class="calling">'+headshot()+
-    '<div><h3>Leandro Trabucco</h3><small>Oncativo, Argentina · UTC−3</small></div></div>'+
+    '<div><h3>Leandro Trabucco</h3><small>'+img('ar','','homeFlag')+' Oncativo, Argentina · UTC−3</small>'+
+    '<span class="available">'+t('Abierto a propuestas remotas','Open to remote work')+'</span>'+
+    '<span class="workFocus">'+t('Desarrollo full stack · Automatización de pruebas','Full-stack development · QA automation')+'</span></div></div>'+
     '<p class="invitation">'+(project ? tr(project.inquiry) : t('¿Querés que trabajemos juntos? Escribime y contame qué estás armando o qué perfil buscás.',
       'Have a project in mind or a role you think I’d be a good fit for? Send me a note.'))+'</p>'+
     '<div class="mail">' +
@@ -416,7 +354,6 @@ const shelf = [
       "Atomic Habits"
     ],
     "by": "James Clear",
-    "work": "/works/OL17930368W",
     "cover": 15770952,
     "now": true
   },
@@ -426,7 +363,6 @@ const shelf = [
       "Norwegian Wood"
     ],
     "by": "Haruki Murakami",
-    "work": "/works/OL2625457W",
     "cover": 6391163,
     "now": false
   },
@@ -436,7 +372,6 @@ const shelf = [
       "Ikigai"
     ],
     "by": "Héctor García, Francesc Miralles",
-    "work": "/works/OL19714233W",
     "cover": 15777689,
     "now": false
   },
@@ -446,7 +381,6 @@ const shelf = [
       "The Wise Man’s Fear"
     ],
     "by": "Patrick Rothfuss",
-    "work": "/works/OL8479869W",
     "cover": 12518396,
     "now": false
   },
@@ -456,7 +390,6 @@ const shelf = [
       "How to Win Friends and Influence People"
     ],
     "by": "Dale Carnegie",
-    "work": "/works/OL1063267W",
     "cover": 13112610,
     "next": true
   },
@@ -466,7 +399,6 @@ const shelf = [
       "Kafka on the Shore"
     ],
     "by": "Haruki Murakami",
-    "work": "/works/OL2625431W",
     "cover": 15259162,
     "next": true
   },
@@ -479,7 +411,6 @@ const shelf = [
       "Marco Aurelio",
       "Marcus Aurelius"
     ],
-    "work": "/works/OL1317211W",
     "cover": 14831466,
     "next": true
   }
@@ -517,10 +448,10 @@ function workouts() {
 }
 function book(b) {
   const cover = '<span class="cover">'+img('cover'+b.cover)+'</span>'
-  return '<li class="'+(b.now?'current':'favorite')+'">' + link('https://openlibrary.org'+b.work,
+  return '<li class="'+(b.now?'current':'favorite')+'"><div class="bookFace">'+
     cover+'<span class="bookTitle">'+
     (b.now?'<em>'+t('Leyendo ahora','Reading now')+'</em>':'')+
-    '<strong>'+tr(b.title)+'</strong><small>'+tr(b.by)+'</small></span>',false)+'</li>'
+    '<strong>'+tr(b.title)+'</strong><small>'+tr(b.by)+'</small></span></div></li>'
 }
 let nextShelf = false
 function bookChoices() {
@@ -550,7 +481,8 @@ function workoutsDetail(){
 }
 function profileView(kind){
   // Keep the profile under the visitor's finger when the response arrives.
-  const account=kind==='steam'?link(profileLinks.steam, 'leocba · Steam'):link(links.github,ic('Github')+'LeoCba07')
+  const account=kind==='steam'?link(profileLinks.steam, t('Agregame en Steam','Add me on Steam')):
+    link(links.github,ic('Github')+t('Seguime en GitHub','Follow me on GitHub'))
   return '<div class="profileView" data-account="'+kind+'">'+account+'<div class="activity"></div></div>'
 }
 // Never interpolate a name from a remote profile as markup.
@@ -614,21 +546,26 @@ function printProfile(box,kind,data,previous) {
       line.rel='noopener noreferrer'
       const meta=el('small',t('Último commit público','Latest public commit'))
       meta.append(el('span',commit.repo.split('/').at(-1)),el('b','+'+commit.additions,'added'),el('b','−'+commit.deletions,'removed'))
-      line.append(meta,el('span',commit.title))
+      const aside=el('em',t('Espero que no introduzca ningún bug','Hopefully this doesn’t introduce any bugs'),'commitAside')
+      aside.setAttribute('aria-hidden','true')
+      line.append(meta,el('span',commit.title),aside)
       fragment.append(line)
     }else if(unavailable==='commit'){
       fragment.append(el('small',t('Último commit público no disponible','Latest public commit unavailable'),'overline'))
     }
   } else {
     const identity=el('a',null,'steamIdentity')
-    identity.setAttribute('aria-label','leocba · Steam')
+    const invite=t('Agregame en Steam','Add me on Steam')
     identity.href=profileLinks.steam
     identity.target='_blank'
     identity.rel='noopener noreferrer'
     if(data.avatar)identity.append(externalImg(data.avatar,'avatar'))
     const account=el('strong','leocba')
-    account.insertAdjacentHTML('beforeend',ic('ArrowUpRight'))
-    identity.append(account)
+    const cta=el('small',invite)
+    cta.insertAdjacentHTML('beforeend',ic('ArrowUpRight'))
+    const user=el('span')
+    user.append(account,cta)
+    identity.append(user)
     if(data.logo)identity.append(externalImg(data.logo,'steamLogo'))
     fragment.append(identity)
     const number=value=>{
@@ -637,7 +574,11 @@ function printProfile(box,kind,data,previous) {
     }
     const addGame=(g,main)=>{
       const line=el('div',null,'playedGame'+(main?' mainGame':''))
-      if(g.image)line.append(externalImg(g.image,'gameArtwork'))
+      if(g.image){
+        const art=el('div',null,'gameFrame')
+        art.append(externalImg(g.image,'gameArtwork'))
+        line.append(art)
+      }
       const word=el('span',g.name)
       if(main && g.achievements)word.append(el('small',number(g.achievements)+t(' logros',' achievements')))
       line.append(word,el('span',g.hours?number(g.hours)+' h':''))
@@ -811,38 +752,168 @@ function followProfile(box,kind) {
   resume()
   return ()=>{cancel();clearTimeout(expires);ctl.abort()}
 }
-function drinks() {
-  const row = (pack, text) => '<div class="brew">'+img(pack,'','brewIcon')+para(text)+'</div>'
-  return row('rosamonte', t(
-    'Si te tuviera que recomendar una sola yerba, sería <strong>Rosamonte Selección Especial</strong>. Tiene cuerpo y ese punto de amargor que me gusta.',
-    'If I could recommend just one yerba mate, it’d be <strong>Rosamonte Selección Especial</strong>. It’s full-bodied, with just the right amount of bitterness for me.'
-  )) + row('cincoHispanos', t(
-    'Y si sos más del café, probá <strong>Cinco Hispanos</strong>. A mí me gusta bien fuerte, amargo y con muy poca acidez.',
-    'If you’re more of a coffee person, try <strong>Cinco Hispanos</strong>. I like my coffee strong and bitter, with very little acidity.'
-  ))
+const brews = {
+  yerba: [
+    ['rosamonte', 'Tomo más mate del que debería. Si te tuviera que recomendar una yerba, sería <strong>Rosamonte Selección Especial</strong>. Siempre amargo.',
+      'I drink more mate than I should. If I had to recommend one yerba, it’d be <strong>Rosamonte Selección Especial</strong>. Always without sugar.'],
+    ['nobleza', '<strong>Nobleza Gaucha</strong>, otro clásico.', '<strong>Nobleza Gaucha</strong>. Another classic.'],
+    ['barbacua', '<strong>La Merced Barbacuá</strong>. Cara, pero ese ahumado lo vale.',
+      '<strong>La Merced Barbacuá</strong>. Pricey, but worth it for that smoky taste.'],
+  ],
+  coffee: [
+    ['cincoHispanos', 'Si sos más del café, te recomiendo <strong>Cinco Hispanos</strong>. Acá en Argentina se consigue fácil. Me gusta amargo, fuerte y con poca acidez.',
+      'If you’re more into coffee, I’d go with <strong>Cinco Hispanos</strong>. It’s easy to find here in Argentina. I like my coffee strong, bitter and low in acidity.'],
+    ['pike', '<strong>Starbucks Pike Place</strong>. Tueste medio, con notas de cacao. Acá sale un poco más caro, pero me encantó.',
+      '<strong>Starbucks Pike Place</strong>. Medium roast with a hint of cocoa. It costs a bit more here, but I loved it.'],
+    ['lion', '<strong>Lion Coffee Original Roast</strong>, el del paquete rojo de Hawái. Suave y agradable, apenas dulce y casi sin amargor.',
+      '<strong>Lion Coffee Original Roast</strong>, the red bag from Hawaii. Smooth and mellow, with a hint of sweetness and almost no bitterness.'],
+  ],
 }
-function gigs(){
-  const shows = [
-    ['Green Day','American Idiot','2025-02-25','K-Arena Yokohama','Ee_uujKuJMI'],
-    ['Linkin Park','Shadow of the Day','2025-02-11','Saitama Super Arena','n1PCW0C1aiM']
-  ]
-  return '<div class="concerts">'+para(t('En febrero de 2025 vi a las dos bandas en vivo en Japón.', 'I saw both bands live in Japan in February 2025.'))+
-    shows.map(([artist,title,date,venue,video])=>{
-      const day=date.slice(-2)
-      const when=t(day+' feb','Feb '+day)
-      const action=t('Ver en YouTube','Watch on YouTube')
-      return '<a class="gig" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v='+video+'" aria-label="'+artist+' · '+title+' · '+action+'">'+
-        '<time datetime="'+date+'">'+when+'</time><span><strong>'+artist+'</strong><small>'+venue+'</small>'+
-        '<span class="trackName">'+ic('Play')+title+ic('ArrowUpRight')+'</span></span></a>'
-    }).join('')+'<small class="musicSource">'+t('Videos oficiales en YouTube','Official videos on YouTube')+'</small></div>'
+const brewIndex = {yerba:0, coffee:0}
+function drinks() {
+  // The longest note sets the row height so a second tap still hits the pack.
+  return Object.entries(brews).map(([kind,choices])=>{
+    const label=kind==='yerba'?t('Cambiar de yerba','Try another yerba'):t('Cambiar de café','Try another coffee')
+    const [pack,es,en]=choices[brewIndex[kind]]
+    return '<div class="brew"><button type="button" data-brew="'+kind+'" aria-label="'+label+'">'+img(pack,'','brewIcon')+'</button>'+
+      '<div class="brewCopy">'+choices.map(([,es,en])=>'<p aria-hidden="true">'+t(es,en)+'</p>').join('')+
+      '<p aria-live="polite" aria-atomic="true">'+t(es,en)+'</p></div></div>'
+  }).join('')
+}
+function changeBrew(button) {
+  const kind=button.dataset.brew, choices=brews[kind]
+  brewIndex[kind]=(brewIndex[kind]+1)%choices.length
+  const [pack,es,en]=choices[brewIndex[kind]]
+  const image=button.querySelector('img')
+  image.getAnimations().forEach(a=>a.cancel())
+  image.src=A[pack]
+  button.nextElementSibling.querySelector('[aria-live]').innerHTML=t(es,en)
+  if (!nominal.matches) image.animate([
+    {transform:'scale(.84) rotate(-5deg)'},{transform:'scale(.96) rotate(2deg)'},{transform:'none'}
+  ],{duration:245,easing:'ease-out'})
+}
+function music() {
+  const bands = [['linkin-park.svg','Linkin Park'],['rata-blanca.png','Rata Blanca'],
+    ['the-1975.svg','The 1975'],['radiohead.svg','Radiohead'],['one-ok-rock.svg','ONE OK ROCK'],
+    ['rammstein.svg','Rammstein'],['slipknot.svg','Slipknot']]
+  return '<div class="music"><div class="record">'+snapshot('album')+para(t(
+    'Mi cumple de 10 fue literalmente de <strong>Green Day</strong>. Años después cumplí el sueño de verlos en vivo en Japón, apenas dos semanas después de ver a <strong>Linkin Park</strong>.',
+    'My 10th birthday was literally <strong>Green Day</strong> themed. Years later, I fulfilled my dream of seeing them live in Japan, just two weeks after seeing <strong>Linkin Park</strong>.'
+  ))+'</div><ul class="bands">'+bands.map(([file,name])=>'<li><img src="/escenas/a/'+file+'" alt="'+name+'"></li>').join('')+'</ul>'+
+    para(t('También me gusta el techno. Igual, según lo que esté haciendo, escucho de todo.',
+      'I’m into techno too. I’ll listen to just about anything depending on what I’m doing.'))+'</div>'
 }
 function weeklyTraining(){
-  const upper=t('Torso','Upper'), lower=t('Piernas','Lower')
-  return '<div class="weekly">'+para(t('Hago pesas cuatro días por semana. Una vez por semana juego al fútbol 5 con amigos. Hasta para ese partido me miro un video de táctica.',
-    'I lift four days a week and play five-a-side football with friends once a week. I even watch a tactics video before we play.'))+
-    '<ol class="split" aria-label="'+t('Rutina de pesas','Training split')+'">'+[upper,lower,upper,lower].map((label,i)=>
-      '<li><span>'+t('Día ','Day ')+(i+1)+'</span><b>'+label+'</b></li>').join('')+'</ol></div>'+
-    '<h4 class="bests">'+t('Marcas personales','Personal bests')+'</h4>'+workoutsDetail()
+  const push=t('Tocá varias veces','Keep tapping')
+  return '<div class="weekly">'+para(t('Entreno con pesas cuatro días por semana, estoy tratando de agarrarle el gusto a correr y juego al fútbol una vez por semana. Soy tan competitivo que hasta me miro un videito de tácticas por YouTube antes de un fútbol 5 con amigos.',
+    'I lift four days a week, play football once a week and I’m trying to get into running. I’m competitive enough to watch a tactics video on YouTube before a game of five-a-side with friends.'))+
+    '</div><div class="pressSet">'+(repsDone===training.reps?personalBests():
+      '<button type="button" data-press><span class="sr">'+t('Press de banca','Bench press')+' · '+training.kg+' kg. </span><span class="liftScene" aria-hidden="true">'+
+      '<span class="liftFilm"></span><span class="weightTag">'+training.kg+' kg</span><span class="repStamp"></span></span>'+
+      '<span class="liftControl"><b class="effort">'+push+'<span aria-hidden="true">'+push+'</span></b>'+
+      '<span class="repCount" aria-live="polite" aria-atomic="true">'+repCount()+'</span></span></button>')+'</div>'
+}
+// Keep only earned reps when the visitor closes the note.
+let repsDone=0
+const effort=[3,3,4,4,5,5]
+function repCount(){
+  return '<strong>'+repsDone+'</strong> / '+training.reps+' <span class="grip" aria-hidden="true">'+
+    '<i class="done"></i>'.repeat(repsDone)+'<i></i>'.repeat(training.reps-repsDone)+'</span>'
+}
+function personalBests(){
+  return '<h4 class="bests" tabindex="-1"><b>'+training.reps+' / '+training.reps+'</b>'+
+    t('Algunas marcas de las que estoy orgulloso','Some personal bests I’m proud of')+'</h4>'+workoutsDetail()
+}
+function finishSet(button){
+  const set=button.parentElement, focused=document.activeElement===button
+  set.innerHTML=personalBests()
+  if(focused)set.querySelector('.bests').focus({preventScroll:true})
+  set.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+// The fill and the barbell follow the same lift. A pause costs height, never
+// completed reps. The accessible, reduced-motion variant has no time limit.
+function createLift(button){
+  const film=button.querySelector('.liftFilm'), count=button.querySelector('.repCount')
+  const stamp=button.querySelector('.repStamp'), meter=button.querySelector('.effort')
+  let height=0, target=0, lastTap=0, lastFrame=0, descent=0, pending=0, running=false
+  function paint(progress){
+    const frame=Math.round(19*progress)
+    film.style.backgroundPosition='50% '+(frame*100/19)+'%'
+    meter.classList.toggle('straining',progress>.68 && progress<1)
+    meter.style.setProperty('--load',(progress*100).toFixed(1)+'%')
+  }
+  function credit(now){
+    repsDone++
+    count.innerHTML=repCount()
+    const final=repsDone===training.reps
+    if(nominal.matches){
+      if(final)finishSet(button)
+      else paint(0)
+      height=target=0
+      return
+    }
+    stamp.textContent=final?t('¡Serie completa!','Set complete!'):
+      repsDone===training.reps-1?t('¡Una más!','One more!'):'× '+repsDone
+    const hit=stamp.animate([
+      {opacity:0,transform:'translateX(28%) skewX(-14deg)'},
+      {opacity:1,transform:'rotate(-4deg)',offset:.16},
+      {opacity:1,transform:'rotate(-4deg)',offset:.78},
+      {opacity:0,transform:'translateX(-18%) rotate(-4deg)'}
+    ],{duration:final?830:480,easing:'ease-out'})
+    if(final){
+      hit.onfinish=()=>{if(button.isConnected)finishSet(button)}
+    }else descent=now+125
+  }
+  function update(now){
+    if(!button.isConnected)return
+    const dt=Math.max(0,Math.min(60,now-lastFrame))
+    lastFrame=now
+    if(descent){
+      const f=Math.max(0,Math.min(1,(now-descent)/345))
+      height=1-f*f*(3-2*f)
+      paint(height)
+      if(f===1||nominal.matches)descent=height=target=0
+    }else{
+      // Carry taps made during the controlled return into the next push.
+      while(pending && target<1){
+        target=Math.min(1,target+1/effort[repsDone]+.012)
+        pending--
+        lastTap=now
+      }
+      if(!nominal.matches && now-lastTap>390 && target<1)
+        target=Math.max(0,target-dt*(.00055+repsDone*.00004))
+      const sticking=height>.34 && height<.68
+      const speed=dt/(470+repsDone*48)*(sticking ? .66 : 1)
+      height=nominal.matches ? target : Math.min(target,height+speed)
+      paint(height)
+      if(height===1)credit(now)
+    }
+    running=!nominal.matches && repsDone<training.reps && !!(height||target||pending||descent)
+    if(running)requestAnimationFrame(update)
+  }
+  return ()=>{
+    if(repsDone===training.reps)return
+    // Buffer at most one early tap across lockout, never a whole set.
+    const limit=descent ? 1 : Math.ceil((1-target)*effort[repsDone])+1
+    pending=Math.min(limit,pending+1)
+    if(!running){
+      lastFrame=performance.now()
+      update(lastFrame)
+    }
+  }
+}
+const lifts=new WeakMap()
+function benchPress(button){
+  if(!lifts.has(button))lifts.set(button,createLift(button))
+  lifts.get(button)()
+}
+// These eight seed entries have no uploader. Show community members separately.
+const members=['leocba07','jidounavistudio','kio','nahi','Arii']
+let featuredMember=0
+function communityMember(){
+  const name=members[featuredMember]
+  return '<img alt="" width="38" height="38" src="/escenas/a/jn-'+name+'.webp">'+
+    '<span>'+t('Comunidad','Community')+'<b>@'+name+'</b></span>'+ic('ChevronRight')
 }
 // Draw without replacement, including across the end of a round.
 let currentMachine=0, remainingMachines=[]
@@ -850,17 +921,19 @@ function vendingCard() {
   const m=machineData[currentMachine]
   return '<div class="machinePicture">'+img(m.key,tr(m.title))+'</div>'+
     '<div class="machineText"><strong>'+tr(m.title)+'</strong>'+
-    '<small>'+ic('MapPin')+tr(m.area)+'</small></div>'
+    '<small>'+ic('MapPin')+tr(m.area)+'</small>'+
+    '<button type="button" class="machineCredit" data-member title="'+t('Ver otro perfil','Next community member')+'">'+communityMember()+'</button></div>'
 }
 function drawMachine(){
   if(!remainingMachines.length)remainingMachines=machineData.map((_,i)=>i).filter(i=>i!==currentMachine)
   currentMachine=remainingMachines.splice(Math.floor(Math.random()*remainingMachines.length),1)[0]
+  featuredMember=(featuredMember+1)%members.length
   const card=noteBox.querySelector('.vendingCard')
   card.innerHTML=vendingCard()
   if(!nominal.matches) card.animate([{opacity:.42,transform:'translateY(-7px)'},{opacity:1,transform:'none'}],{duration:230,easing:'ease-out'})
 }
 function vending() {
-  return '<div class="vending"><div class="vendingIntro">'+img('logo0','','miniJidou')+para(t('Algunas de las expendedoras más raras que mapeamos en Japón.','A few of the strangest vending machines we mapped in Japan.'))+
+  return '<div class="vending"><div class="vendingIntro">'+img('logo0','','miniJidou')+para(t('Algunas de las máquinas expendedoras más raras que tenemos en el mapa de Japón.','Some of the strangest vending machines on our map of Japan.'))+
     '</div><div class="vendingCard" aria-live="polite" aria-atomic="true">'+vendingCard()+'</div>'+
     '<div class="vendingActions"><button class="lucky" data-draw-machine>'+ic('Shuffle')+t('Voy a tener suerte','I’m feeling lucky')+'</button>'+
     '<button class="toMachine" data-project="0">'+t('Ver proyecto','View project')+ic('ArrowRight')+'</button></div></div>'
@@ -878,7 +951,7 @@ function objectInfo(key, pin) {
     case 'straps':
       return [t('Entrenamiento', 'Training'),weeklyTraining()]
     case 'album':
-      return [t('Recitales en Japón','Concerts in Japan'),gigs()]
+      return [t('Música','Music'),music()]
     case 'insects':
       return ['Jidou Navi',vending()]
   }
@@ -892,7 +965,6 @@ noteBox.setAttribute('aria-labelledby', 'noteTitle')
 noteBox.hidden = true
 let noteSource = null
 let stopProfile
-let breakTimer
 const leader = document.createElementNS('http://www.w3.org/2000/svg','svg')
 leader.id = 'sightline'
 leader.setAttribute('aria-hidden','true')
@@ -913,7 +985,6 @@ function foldNote(restore = false, interactive = false) {
   noteSwipe = null
   stopProfile?.()
   stopProfile = null
-  clearTimeout(breakTimer)
   if (!noteSource) return
   const previous = noteSource
   const pin = previous.matches('.pin')
@@ -925,6 +996,7 @@ function foldNote(restore = false, interactive = false) {
   previous.setAttribute('aria-expanded', 'false')
   previous.removeAttribute('aria-controls')
   noteBox.hidden = true
+  stopWalkthrough()
   const shot = noteBox.querySelector('img.snapshot')
   noteBox.replaceChildren()
   // Removing an image alone can leave its multi-MB animation downloading.
@@ -936,7 +1008,7 @@ function foldNote(restore = false, interactive = false) {
   leader.remove()
   scene.classList.remove('annotated')
   if (pin && interactive) {
-    writeHash(exploreAddress(),true)
+    writeRoute(exploreAddress(),true)
     updateLens()
     // Expanding the desk can put the just-closed object beyond the
     // zoomed viewport. Touch focus doesn't trigger :focus-visible.
@@ -989,7 +1061,9 @@ function drawDetail(from, pin) {
   if (nominal.matches) return
   const ease = 'cubic-bezier(.2,.85,.24,1)'
   const sidebar = pin && noteBox.getBoundingClientRect().left >= scene.getBoundingClientRect().right - 2
-  const slide = sidebar ? 'translateX(-25px) skewX(-4deg)' : 'translateY(12px)'
+  const slide = sidebar
+    ? noteBox.querySelector('.snapshot') ? 'translateX(-20px)' : 'translateX(-25px) skewX(-4deg)'
+    : 'translateY(12px)'
   slideModel(from,325)
   if (leader.isConnected) {
     for (const line of leader.children) line.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{
@@ -1010,7 +1084,7 @@ function drawDetail(from, pin) {
     }
     trackingLine = requestAnimationFrame(follow)
   }
-  for (const [i,node] of [...noteBox.querySelectorAll('.volumes li, .exhibit, .snapshot')].entries())
+  for (const [i,node] of [...noteBox.querySelectorAll('.volumes li, .exhibit')].entries())
     node.animate([{opacity:0,transform:'translateY(9px) scale(.97)'},{opacity:1,transform:'none'}],{
       duration:300,delay:delay+35+Math.min(i,5)*52,fill:'backwards',easing:ease
     })
@@ -1056,8 +1130,7 @@ function stepNote(by, control) {
 let noteSwipe = null
 noteBox.addEventListener('touchstart', e => {
   noteSwipe = null
-  // Linked covers fill most of the shelf. A tap follows the link, a
-  // horizontal swipe changes details. Leave the controls to their own taps.
+  // Swiping a cover changes notes. Leave the controls to their own taps.
   if (e.touches.length !== 1 || !noteBox.classList.contains('docked') ||
       e.target.closest('button,input,summary')) return
   const {clientX:x, clientY:y} = e.touches[0]
@@ -1093,7 +1166,7 @@ function revealNote(source, key, title, body) {
     '</div>'
   noteBox.hidden = false
   if (pin) {
-    writeHash(exploreAddress(),true)
+    writeRoute(exploreAddress(),true)
     scene.classList.add('annotated')
     noteBox.classList.add('docked')
     scene.after(noteBox)
@@ -1117,7 +1190,18 @@ function revealNote(source, key, title, body) {
     if (noteSource !== source || !noteBox.isConnected) return
     const title = noteBox.querySelector('h3')
     const {top,bottom} = title.getBoundingClientRect()
-    if (bottom > innerHeight || top < $('header').getBoundingClientRect().bottom)
+    const headerBottom = $('header').getBoundingClientRect().bottom
+    if (['place','album','insects','straps','mate','monitor','pad'].includes(key) && phoneBar()) {
+      // Keep the whole caption above the fixed mobile bar, even on a short
+      // phone. The page scrolls as one surface so the room stays reachable.
+      const limit = $('#switcher').getBoundingClientRect().top
+      const note = noteBox.getBoundingClientRect()
+      if (top < headerBottom || note.height > limit-headerBottom-8)
+        noteBox.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'})
+      else if (note.bottom > limit-8)
+        // Mobile WebKit can ignore scroll-padding on the root scrollport.
+        window.scrollBy({top:note.bottom-limit+8,behavior:'instant'})
+    } else if (bottom > innerHeight || top < headerBottom)
       title.scrollIntoView({block:'start',inline:'nearest'})
   })
   announce(title)
@@ -1126,71 +1210,85 @@ function revealNote(source, key, title, body) {
 // The close control, keyboard focus, and the reading position stay in place.
 const stillShots = { tren:'paso', teppan:'mesa' }
 const detailFrame = key => nominal.matches ? (stillShots[key] || key) :
-  A[key+'Motion'] ? key+'Motion' : key
-const seatDescription = () => t('Mi compu junto a la ventana', 'My laptop by the window')
-// An interrupted animation can still show its matching static render.
-// Never retry a broken still or replace a different note after navigation.
-noteBox.addEventListener('error', event => {
-  const shot = event.target
-  if (!shot.matches?.('.snapshot')) return
-  const key = noteSource?.dataset.peek || noteSource?.dataset.object
-  const still = A[stillShots[key] || key]
-  shot.onload = null
-  if (!still || shot.getAttribute('src') === still) {
-    shot.remove()
-    return
+  key === 'album' ? 'albumMotion' : key
+
+// The train and the record use animated WebP. Each walk starts at the door
+// on a fresh visit, waits on its last frame and downloads only while open.
+function snapshot(key) {
+  const walk = A[key+'Motion']
+  if (!nominal.matches && walk?.endsWith('.mp4')) {
+    return '<div class="snapshot walkthrough">' +
+      '<video muted playsinline disablepictureinpicture preload="auto" aria-hidden="true" poster="'+ A[key+'Start'] +'" src="'+walk+'"></video>' +
+      '<button type="button"></button></div>'
   }
-  shot.src = still
-  if (key === 'teppan') shot.alt = seatDescription()
+  const alt = key === 'album' ? 'American Idiot · Green Day' : key === 'teppan' ? t('Mi compu junto a la ventana','My laptop by the window') : ''
+  return img(detailFrame(key), alt, 'snapshot')
+}
+function stopWalkthrough() {
+  const video = noteBox.querySelector('.walkthrough video')
+  if (!video) return
+  video.pause()
+  video.removeAttribute('src')
+  video.load()
+}
+function startWalkthrough() {
+  const frame = noteBox.querySelector('.walkthrough')
+  if (!frame) return
+  const video = frame.querySelector('video')
+  const toggle = frame.querySelector('button')
+  // Start decoding during the panel entrance. Only reveal a composited frame.
+  const reveal=()=>frame.classList.add('ready')
+  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(reveal)
+  else video.addEventListener('playing',reveal,{once:true})
+  video.addEventListener('timeupdate',()=>{if(video.currentTime>0)reveal()},{once:true})
+  const sync = () => {
+    const label = video.ended ? t('Volver a ver', 'Replay') :
+      video.paused ? t('Reproducir', 'Play') : t('Pausar', 'Pause')
+    toggle.setAttribute('aria-label', label)
+    toggle.title = label
+    frame.classList.toggle('playing', !video.paused)
+    frame.classList.toggle('ended', video.ended)
+  }
+  const play = () => video.play().catch(() => {
+    // Low power mode can require a deliberate tap to start playback.
+    if (frame.isConnected) {reveal();sync()}
+  })
+  video.muted = true
+  for (const event of ['play','pause','ended']) video.addEventListener(event,sync)
+  frame.addEventListener('click', () => {
+    if (video.paused) play()
+    else {video.pause();reveal()}
+  })
+  play()
+  sync()
+}
+noteBox.addEventListener('error', event => {
+  const media = event.target
+  if (!media.matches?.('img.snapshot, .walkthrough video')) return
+  const key = noteSource?.dataset.peek || noteSource?.dataset.object
+  const still = stillShots[key] || key
+  const frame = media.closest('.snapshot')
+  if (!A[still] || media.getAttribute('src') === A[still]) frame.remove()
+  else frame.outerHTML = img(still, media.alt || '', 'snapshot')
 }, true)
 function syncSnapshotMotion() {
   const key = noteSource?.dataset.peek || noteSource?.dataset.object
-  const shot = noteBox.querySelector('.snapshot')
-  if (!shot || !key) return
-  // The train loops. Other moments play once when their note opens.
-  if (!nominal.matches && key !== 'tren') return
-  clearTimeout(breakTimer)
-  shot.onload = null
-  shot.src = A[detailFrame(key)]
-  if (key === 'teppan') shot.alt = seatDescription()
+  const frame = noteBox.querySelector('.snapshot')
+  if (!frame || !key) return
+  if (frame.contains(document.activeElement))
+    noteBox.querySelector('[data-act=fold]').focus({preventScroll:true})
+  stopWalkthrough()
+  frame.outerHTML = snapshot(key)
+  startWalkthrough()
 }
 function pinNote(source, key) {
   const place = closeUps[key] || places[active]
-  const frame = detailFrame(key)
-  revealNote(source, 'place', tr(place.noteTitle), img(frame, '', 'snapshot') + para(tr(place.memory)))
-  // Play the flame once, then hold on the laptop by the window.
-  if (key !== 'teppan' || noteSource !== source) return
-  const shot = noteBox.querySelector('.snapshot')
-  const description = seatDescription()
-  if (nominal.matches) {
-    shot.alt = description
-    return
-  }
-  const seat = new Image()
-  seat.src = A.mesa
-  shot.onload = () => {
-    shot.onload = null
-    if (!shot.isConnected) return
-    breakTimer = setTimeout(async () => {
-      try {
-        await seat.decode()
-        if (!shot.isConnected || nominal.matches) return
-        const dim = shot.animate([{opacity:1},{opacity:0}], {duration:105,easing:'ease-in'})
-        await dim.finished
-        if (!shot.isConnected || nominal.matches) return
-        shot.src = seat.src
-        shot.alt = description
-        shot.animate([{opacity:0},{opacity:1}], {duration:155,easing:'ease-out'})
-      } catch {
-        // The grill remains visible if the second picture is unavailable.
-      }
-    }, 2150)
-  }
+  revealNote(source, 'place', tr(place.noteTitle), snapshot(key) + para(tr(place.memory)))
+  if (source === noteSource) startWalkthrough()
 }
 function openObject(key, source) {
   const [title, content] = objectInfo(key, source.matches('.pin'))
-  const photo = key === 'album' ? img(detailFrame(key), 'American Idiot · Green Day', 'snapshot') : ''
-  revealNote(source, key, title, photo + content)
+  revealNote(source, key, title, content)
 }
 function animateCut() {
   if (nominal.matches) return
@@ -1270,7 +1368,7 @@ function scaleScene(scale, pointer) {
   holdFrame()
   if (noteSource) {
     foldNote(noteBox.contains(document.activeElement))
-    writeHash(exploreAddress(),true)
+    writeRoute(exploreAddress(),true)
   }
   settling?.cancel()
   const ratio = scale / lens.scale
@@ -1484,7 +1582,7 @@ const sceneStrokes = {
 
 // All strokes share the intro's clock. Normalized lengths let short window
 // edges and long roof lines finish together without reading SVG geometry.
-const sketchDuration = 1330
+const sketchDuration = 2070
 function drawPlace(key, outline, at) {
   const plan = sceneStrokes[key]
   const wash = document.createElement('span')
@@ -1497,7 +1595,8 @@ function drawPlace(key, outline, at) {
     '<svg viewBox="0 0 792 544" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
       '<g class="perimeter">' + paths(plan[0]) + '</g>' +
       '<g class="interior">' + paths(plan[1]) + '</g>' +
-      '<g class="landmark">' + paths(plan[2]) + '</g>' +
+      '<g class="landmark">' + paths(plan[2].slice(0,1)) + '</g>' +
+      '<g class="landmark detailInk">' + paths(plan[2].slice(1)) + '</g>' +
       '<g class="pencil">' + paths(plan[0]) + '</g>' +
     '</svg>')
   const trace = (name, delay, duration, pen = false) => {
@@ -1513,14 +1612,15 @@ function drawPlace(key, outline, at) {
       {strokeDashoffset:'0'}
     ],timing))
   }
-  trace('perimeter', 0, 1100)
-  trace('pencil', 0, 1100, true)
-  trace('interior', 330, 780)
-  trace('landmark', 685, 575)
+  trace('perimeter', 0, 1540)
+  trace('pencil', 0, 1540, true)
+  trace('interior', 480, 1190)
+  trace('landmark', 940, 820)
+  trace('detailInk', 1260, sketchDuration - 1260)
   moves.push(wash.animate([
     {maskPosition:'0% 0%',opacity:0},
-    {maskPosition:'0% 100%',opacity:.44}
-  ],{delay:at+570,duration:sketchDuration-570,fill:'both',easing:'ease-out'}))
+    {maskPosition:'0% 100%',opacity:.51}
+  ],{delay:at+830,duration:sketchDuration-830,fill:'both',easing:'ease-out'}))
 }
 
 const $ = (s) => document.querySelector(s)
@@ -1537,7 +1637,7 @@ const nominal = window.matchMedia('(prefers-reduced-motion: reduce)')
 // Back can rebuild an evicted document. In that case the browser restores
 // the scroll position and the history entry owns the camera.
 const historyLoad = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
-let lang = location.hash.startsWith('#en/') || location.hash === '#en' ? 1 : 0,
+let lang = currentRoute().startsWith('#en/') || currentRoute() === '#en' ? 1 : 0,
   active = -1,
   part = -1,
   big = false,
@@ -1646,13 +1746,27 @@ const btn = (act, k, title, label = '', extra = '') =>
   label +
   '</button>'
 const jump = (i, s) => '<button class="jump" data-go="' + i + '">' + s + ic('ArrowRight') + '</button>'
+function jobDetails(line) {
+  const [dates, location] = line.split(' · ')
+  return '<span class="period">'+dates+'</span><span>'+location+'</span>'
+}
+function previousEmployers() {
+  const employers = [
+    ['tac', 'Tokyo American Club', 'https://www.tokyoamericanclub.org/'],
+    ['uds', 'Okinawa UDS', 'https://okinawa-uds.co.jp/'],
+    ['nova', 'NOVA Holdings', 'https://nova-holdings.jp/'],
+  ]
+  return employers.map(([key,name,url]) =>
+    '<a href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="'+name+'">'+
+    logo(key)+'<span class="employerName" aria-hidden="true">'+name+'</span></a>').join('')
+}
 const job = (k, title, role, date, txt) =>
   '<section class="job"><div>' +
   logo(k) +
   '<div><h3>' +
   title +
   '</h3><small>' +
-  date +
+  jobDetails(date) +
   '</small></div></div><strong>' +
   role +
   '</strong>' +
@@ -1672,11 +1786,11 @@ const art = places.map((p, k) => {
   const el = document.createElement('div')
   el.className = 'place'
   el.innerHTML =
-    '<button class="pick" data-go="' +
+    '<a class="pick" data-go="' +
     k +
     '"><span class="model">' +
     img(coverKey(p), '', 'world') +
-    '</span><span class="cap"><b></b></span></button>'
+    '</span><span class="cap"><b></b></span></a>'
   el.dataset.index = k
   home.appendChild(el)
   return el
@@ -1709,9 +1823,9 @@ function contours() {
 }
 function sectionLinks(mobile) {
   return [-1,0,1,2,3,4,5].map(i =>
-    '<button data-go="' + i + '"><span>' +
+    (mobile ? '<button' : '<a href="' + pageURL(address(i)) + '"') + ' data-go="' + i + '"><span>' +
     (i === -1 ? t('Inicio', 'Home') : q(i)) +
-    '</span>' + (mobile ? ic('ChevronRight') : '') + '</button>'
+    '</span>' + (mobile ? ic('ChevronRight') + '</button>' : '</a>')
   ).join('')
 }
 // Use the same embedded miniature as the home grid, never a full room
@@ -1803,13 +1917,16 @@ function header() {
     'Scenarios are taken from a wider personal project called Eyes Closed.'
   )
   $('#originText').textContent = t(
-    'Estos son seis lugares donde trabajé. Los recreé con mapas, fotos públicas y recuerdos.',
+    'Seis lugares donde trabajé, recreados con mapas, fotos públicas y recuerdos.',
     'These are six places I’ve worked. I rebuilt them from maps, public photos and memory.',
   )
   markCurrent()
   for (const [k, p] of art.entries()) {
     const title = p.querySelector('.cap b')
-    if (title) title.textContent = q(k)
+    if (title) {
+      title.textContent = q(k)
+      p.querySelector('.pick').href = pageURL(address(k))
+    }
   }
 }
 let slide = 0,
@@ -1935,7 +2052,18 @@ function gallery(animate = false) {
         ).join('') +
         '</div>')
   catalog.querySelectorAll('.screen img').forEach((image, i) => previewShot(image, part === 0 ? i : slide))
-  if (animate && !nominal.matches) {
+  if (animate === 'enter' && !nominal.matches) {
+    // Reveal each frame along a diagonal, leaving the underlying buttons in place.
+    catalog.querySelectorAll('.screen').forEach((screen, i) => {
+      moves.push(screen.animate([
+        { clipPath:'polygon(-12% 0,-2% 0,-16% 100%,-12% 100%)', transform:'translateX(-6%) skewX(-4deg)' },
+        { clipPath:'polygon(-12% 0,124% 0,112% 100%,-12% 100%)', transform:'none' },
+      ], { duration:440, delay:65*i, fill:'backwards', easing:'cubic-bezier(.2,.76,.18,1)' }))
+    })
+    const strip = catalog.querySelector('.film, small')
+    moves.push(strip.animate([{opacity:0, transform:'translateY(10px)'},{opacity:1, transform:'none'}],
+      {duration:220, delay:205, fill:'backwards', easing:'ease-out'}))
+  } else if (animate && !nominal.matches) {
     let shots = catalog.querySelector('.shots')
     shots.animate(
       [
@@ -2049,16 +2177,21 @@ function closePreview() {
   target?.focus({ preventScroll: true })
   keepReadingTarget(target)
 }
+let pendingBack
 window.addEventListener('popstate', () => {
   dismissing = false
+  const target = pendingBack
+  pendingBack = null
   // Stored entries belong to this tab. A manually pasted URL still chooses its language.
-  if (history.state) {
-    const path = fromPagePath(location.hash)
+  if (target) {
+    if (currentRoute() !== target) writeRoute(target, true)
+  } else if (history.state) {
+    const path = fromPagePath(currentRoute())
     const localized = lang ? path.replace('#', '#en/').replace(/\/explorar(?=\/|$)/, '/explore') : path
-    if (location.hash !== localized) writeHash(localized, true)
+    if (currentRoute() !== localized) writeRoute(localized, true)
   }
-  // Back and Forward between the case and its viewer share a hash.
-  if (part < 0 || location.hash !== address(1, part)) return
+  // Back and Forward between a project and its image viewer share one URL.
+  if (part < 0 || currentRoute() !== address(1, part)) return route()
   if (letter.open && !history.state?.preview) closePreview()
   else restorePreview()
 })
@@ -2094,19 +2227,58 @@ function showJobGroup(animate) {
 function chooseJob(i) {
   foldNote()
   jobID = i
-  writeHash(address(2, -1, i), true)
+  writeRoute(address(2, -1, i), true)
   showJobGroup(true)
 }
 
-function projectEvidence(project) {
-  if (!project.qa) return ''
-  const label = t('Pruebas y corrección en GitHub', 'Tests and fix on GitHub')
-  return '<div class="qaLinks" role="group" aria-label="'+label+'">' +
-    link(project.repo, ic('Github')+'<span class="sr">'+t('Repositorio de El Alto','El Alto repository')+'</span>',false) +
-    project.qa.map(([path,es,en,context])=>link(project.repo+'/'+path,t(es,en)+
-      (context?' <span class="sr">'+context+'</span>':''))).join('') +
-    '</div>'
+function projectIllustration({slug, story, repo}) {
+  if (story.steps) {
+    const steps = story.steps.map(([path,es,en,ref]) =>
+      '<li>'+link(repo+'/'+path,'<b>'+t(es,en)+ic('ArrowUpRight')+'</b><span>'+ref+'</span>',false)+'</li>')
+    return '<ol class="qaSteps">'+steps.join('')+'</ol><div class="qaSource">'+
+      link(repo, ic('Github')+t('Repositorio','Repository'))+
+      link(repo+'/'+story.workflow,t('Flujo de GitHub Actions','GitHub Actions workflow'))+'</div>'
+  }
+  if (slug === 'agile') {
+    const shortcuts = [['F3','Guardar venta','Hold sale'],['F6','Ver guardadas','Held sales'],['Enter','Retomar la última','Resume latest']]
+    return '<ul class="keyStrip">'+shortcuts.map(([key,es,en])=>
+      '<li><kbd>'+key+'</kbd>'+t(es,en)+'</li>').join('')+'</ul>'
+  }
+  if (slug === 'calibrar') {
+    const count = (n,label) => '<span><b>'+n+'</b>'+label+'</span>'
+    return '<div class="stockFlow" aria-hidden="true">'+
+      count(6,t('Filtros','Filters'))+ic('ArrowRight')+count(5,t('Borrador','Draft'))+
+      '<svg class="fork" viewBox="0 0 32 48" fill="none" stroke="currentColor" stroke-width="1.5">'+
+        '<path d="M1 24H9L20 6H30M9 24L20 42H30M25 2L30 6L25 10M25 38L30 42L25 46"/></svg>'+
+      '<div>'+count(5,t('Al completar','Completed'))+count(6,t('Al cancelar','Canceled'))+'</div></div>'
+  }
+  if (slug === 'jidou-navi') {
+    return '<div class="photoPin" aria-hidden="true">'+
+      '<span>'+img('insects')+'<b>EXIF</b></span>'+
+      '<svg viewBox="0 0 160 52" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 38H66L98 12H157"/><path d="M150 6L157 12L150 18"/></svg>'+
+      '<span>'+img('logo0')+'PostGIS</span></div>'
+  }
+  return ''
 }
+function projectStory(project) {
+  const story = project.story
+  if (!story) return ''
+  const expanded = history.state?.story === project.slug
+  return '<details class="projectStory"'+(expanded?' open':'')+'><summary>'+
+    '<i aria-hidden="true"></i><span>'+tr(story.title)+'</span>'+ic('ChevronRight')+
+    '</summary><div class="storyBody">'+tr(story.body).map(para).join('')+
+    projectIllustration(project)+'</div></details>'
+}
+// Keep one disclosure in the case's own history entry, including a language
+// switch or a return from Contact. A disclosure never adds a Back step.
+panel.addEventListener('toggle', event => {
+  const story = event.target
+  if (!story.matches('.projectStory') || part < 0) return
+  const id = story.open ? projects[part].slug : null
+  if ((history.state?.story || null) === id) return
+  saveGallery({story:id})
+  if (story.open) story.scrollIntoView({block:'nearest',behavior:nominal.matches?'instant':'smooth'})
+},true)
 function projectsPage() {
   if (part === -1)
     return (
@@ -2114,7 +2286,7 @@ function projectsPage() {
       projects
         .map(
           (p, i) =>
-            '<button class="product" data-project="' +
+            '<a class="product" href="'+pageURL(address(1, i))+'" data-project="' +
             i +
             '">' +
             logo('logo' + i) +
@@ -2124,7 +2296,7 @@ function projectsPage() {
             tr(p.preview || p.summary) + (p.jlrt ? ' · JLRT' : '') +
             '</small></span>' +
             ic('ArrowRight') +
-            '</button>',
+            '</a>',
         )
         .join('') +
       '</div>'
@@ -2143,8 +2315,9 @@ function projectsPage() {
     '</div>' +
     (part === 0 ? machineLine() : '') +
     techLine(toolsByProject[part]) +
+    '<p class="contribution"><strong>'+t('Mi aporte','My role')+'</strong> '+tr(p.contribution)+'</p>' +
     tr(p.copy).map(para).join('') +
-    projectEvidence(p) +
+    projectStory(p) +
     '<div class="actionlinks">' +
     link(p.site, t('Visitar ', 'Visit ') + p.title) +
     (p.extra ? link(p.extra[1], p.extra[0]) : '') +
@@ -2211,6 +2384,7 @@ function read() {
   panel.innerHTML = heading + '<div class="copy">' +
     ([profile, projectsPage, experience, education, null, contact][active]?.() || '') +
     '</div>'
+  for (const a of panel.querySelectorAll('a[href^="#"]')) a.href = pageURL(a.hash)
   $('#phoneActions').replaceChildren()
   projectBack = panel.querySelector('.case .back')
   quickExplore = panel.querySelector('.quickExplore')
@@ -2310,7 +2484,8 @@ function inSight(key, angle) {
     case 'insects': return angle <= 30 || angle >= 38
     case 'pad': return angle <= 11 || angle >= 27
     case 'straps': return angle <= 17 || angle >= 34
-    case 'recep1': return angle <= 14 || angle === 47
+    case 'recep1': return angle <= 15 || angle >= 46
+    case 'aibo': return angle <= 13 || angle >= 22 && angle <= 32 || angle >= 45
     case 'bikes': return angle >= 2 && angle <= 10 || angle >= 27 && angle <= 29
     default: return true
   }
@@ -2493,7 +2668,7 @@ function fitLabel() {
         const room = space-2*half
         if (room < 21) continue
         const preferred = clamp(reach,21,column ? Math.max(21,space-widest) : room)
-        const outer = right === (column ? (tags[0].x+tags[1].x > bounds.left+bounds.right) : tag === tags[1])
+        const outer = right === (column ? (tags[0].x+tags[1].x > bounds.left+bounds.right) : tag === tags.at(-1))
         const cost = (column || preferSides ? 0 : 90) + (outer ? 0 : 12)
         for (const gap of new Set([preferred,21,room])) {
           const cx = tag.x + (right ? 1 : -1)*(gap+half)
@@ -2517,19 +2692,35 @@ function fitLabel() {
     result.push({hidden:true,cost:10000})
     return result
   })
+  // One to three visible labels. Each new candidate must clear every
+  // previously placed caption. Prune as soon as the partial cost loses.
   let best, price = Infinity
-  for (const a of choices[0]) for (const b of choices[1] || [null]) {
-    let value = a.cost + (b?.cost || 0)
-    if (value >= price) continue
-    if (b && !a.hidden && !b.hidden) {
-      const [l,r] = tags
-      if (Math.abs(a.cx-b.cx) < l.half+r.half+7 &&
-          a.top < b.top+r.h+4 && b.top < a.top+l.h+4) continue
-      if (a.crosses(b.cx,b.top+r.h/2,r.half+2,r.h/2+2) ||
-          b.crosses(a.cx,a.top+l.h/2,l.half+2,l.h/2+2)) value += 500
+  const placed = []
+  function placeLabels(i, cost) {
+    if (i === choices.length) {
+      best = placed.slice()
+      price = cost
+      return
     }
-    if (value < price) { price = value; best = [a, b] }
+    next: for (const b of choices[i]) {
+      let value = cost + b.cost
+      if (value >= price) continue
+      for (let j=0; j<i && !b.hidden; j++) {
+        const a = placed[j]
+        if (a.hidden) continue
+        const l = tags[j], r = tags[i]
+        if (Math.abs(a.cx-b.cx) < l.half+r.half+7 &&
+            a.top < b.top+r.h+4 && b.top < a.top+l.h+4) continue next
+        if (a.crosses(b.cx,b.top+r.h/2,r.half+2,r.h/2+2) ||
+            b.crosses(a.cx,a.top+l.h/2,l.half+2,l.h/2+2)) value += 500
+      }
+      if (value >= price) continue
+      placed.push(b)
+      placeLabels(i+1, value)
+      placed.pop()
+    }
   }
+  placeLabels(0, 0)
   tags.forEach(({label, center, x}, i) => {
     const choice = best[i]
     const pin = label.parentNode
@@ -2545,7 +2736,7 @@ function fitLabel() {
     pin.removeAttribute('data-side')
     // With one label above and one below, the upper caption can stay
     // centered over its own lead even on a narrow phone.
-    if (lens.scale === 1 && !choice.bottom && best.some(o => o?.bottom) &&
+    if (tags.length === 2 && lens.scale === 1 && !choice.bottom && best.some(o => o?.bottom) &&
         choice.top + tags[i].h < roof && best.some(o => o?.top > choice.top + tags[i].h + 9)) {
       const pad = tags[i].half + 7
       const target = clamp(x, bounds.left + pad, bounds.right - pad)
@@ -2627,7 +2818,7 @@ function pauseScene() {
     blockPinClick = true
   }
   // A quick exit can precede the delayed save after a tap or wheel zoom.
-  if (big && active >= 0 && location.hash === exploreAddress()) rememberCamera()
+  if (big && active >= 0 && currentRoute() === exploreAddress()) rememberCamera()
   if (active >= 0) {
     const scroll = readingPosition()
     const saved = history.state?.scroll
@@ -2688,7 +2879,7 @@ function frame(f, refresh = false, saveTurn = false) {
     if (!big) hintPins()
     positionPins()
     // Only a successfully displayed destination should survive immediate Back.
-    if (saveTurn && big && !gesture && location.hash === exploreAddress()) rememberCamera()
+    if (saveTurn && big && !gesture && currentRoute() === exploreAddress()) rememberCamera()
     if (noteSource && big) placeNote()
     // Skip the first pair of neighbours when passing through rooms.
     // A deliberate turn still requests its target immediately.
@@ -2794,7 +2985,7 @@ function pinLayer() {
               mate: ['Mate y café', 'Mate & coffee'],
               pad: ['Steam', 'Steam'],
               books: ['La biblioteca', 'Bookshelf'],
-              album: ['Recitales en Japón', 'Concerts in Japan'],
+              album: ['Música', 'Music'],
               straps: ['Entrenamiento', 'Training'],
               monitor: ['GitHub','GitHub'],
             }[v],
@@ -2909,13 +3100,13 @@ function release(k) {
   const a = art[k],
     p = places[k]
   a.innerHTML =
-    '<button class="pick" data-go="' +
+    '<a class="pick" href="' + pageURL(address(k)) + '" data-go="' +
     k +
     '"><span class="model">' +
     img(coverKey(p), '', 'world') +
     '</span><span class="cap"><b>' +
     q(k) +
-    '</b></span></button>'
+    '</b></span></a>'
 }
 function dims() {
   return art.map((a) => a.querySelector('.world').getBoundingClientRect())
@@ -3079,7 +3270,7 @@ function layout(k, proj, slow = false, init = false, job = 0, localeChanged = fa
       if (coverTurn) spin(-coverTurn,'entry')
     }
   }
-  gallery(same)
+  gallery(!init && part >= 0 && part !== oldPart ? 'enter' : false)
   markCurrent()
   $('#brand').disabled = k < 0
   if (same && localeChanged) refreshScene()
@@ -3116,16 +3307,6 @@ function layout(k, proj, slow = false, init = false, job = 0, localeChanged = fa
     if (big && k !== 4) animateCut()
     else fly(rects, was, slow)
   }
-  if (!init && part >= 0 && was !== k && !nominal.matches)
-    moves.push(
-      catalog.animate(
-        [
-          { opacity: 0, transform: 'scale(.95)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        { duration: 310, easing: 'ease-out' },
-      ),
-    )
   if (!init && same && !nominal.matches)
     panel.querySelector('.copy').animate(
       [
@@ -3141,13 +3322,30 @@ function updateTitle() {
     sectionBack.setAttribute('aria-label', sectionBack.title)
   }
   const item = noteSource?.matches('.pin') ? noteBox.querySelector('h3').textContent : ''
-  const section = active < 0 ? '' : part < 0 ? q(active) : projects[part].title
-  document.title = [item, section, 'Leandro Trabucco'].filter(Boolean).join(' · ')
+  const key = active < 0 ? 'inicio' : places[active].id + (part < 0 ? '' : '/' + slugs[part])
+  const page = byKey.get(key)
+  const title = tr(page.titles)
+  document.title = item ? item + ' · ' + title : title
+  const canonical = site + (key === 'inicio' && location.pathname === '/' ? '/' : page.paths[lang])
+  const set = (selector, value) => {
+    for (const el of document.head.querySelectorAll(selector)) el.content = value
+  }
+  document.querySelector('link[rel="canonical"]').href = canonical
+  for (const el of document.querySelectorAll('link[hreflang]')) {
+    const href = el.hreflang === 'x-default' && key === 'inicio' ? '/' : page.paths[Number(el.hreflang !== 'es')]
+    el.href = site + href
+  }
+  set('[property="og:url"]', canonical)
+  set('[property="og:locale"]', t('es_AR','en_US'))
+  set('[property="og:locale:alternate"]', t('en_US','es_AR'))
+  set('[property="og:title"],[name="twitter:title"]', title)
+  set('[name="description"],[property="og:description"],[name="twitter:description"]', tr(page.descriptions))
+  set('[property="og:image:alt"],[name="twitter:image:alt"]', tr(imageAlt))
 }
 const objectPaths = {
   mate:'mate-y-cafe', pad:'steam', monitor:'github', books:'libros', insects:'jidou-navi', album:'american-idiot', straps:'gym',
   tren:'tren', cajan:'caja', medb:'barra', keys:'llaves', lobby:'lobby', island:'isla',
-  teppan:'descansos', entrada:'entrada', recep1:'bell-desk', bikes:'bicicletas'
+  teppan:'descansos', entrada:'entrada', recep1:'bell-desk', bikes:'bicicletas', aibo:'aibo'
 }
 function exploreAddress(key = carryNote()?.key) {
   if (active === 4 && !key) return address(4)
@@ -3169,7 +3367,7 @@ function rememberCamera() {
 function queueCamera() {
   clearTimeout(pendingCamera)
   pendingCamera = setTimeout(() => {
-    if (big && !gesture && shown === mod(Math.round(offset)) && location.hash === exploreAddress()) rememberCamera()
+    if (big && !gesture && shown === mod(Math.round(offset)) && currentRoute() === exploreAddress()) rememberCamera()
   }, 120)
 }
 function restoreExploration(selected, camera) {
@@ -3189,7 +3387,7 @@ function zoom(navigate = true, choice = null, initial = false, camera = null, sh
   if (active === 4) {
     if (noteSource) return foldNote(true,true)
     if (history.state?.from != null) return history.back()
-    writeHash(address(-1), true)
+    writeRoute(address(-1), true)
     return layout(-1, -1)
   }
   if (big) holdFrame()
@@ -3203,7 +3401,7 @@ function zoom(navigate = true, choice = null, initial = false, camera = null, sh
     rememberReading(shortcut ? '.quickExplore' : '.enterScene', previous?.key)
   }
   const selected = big ? null : choice ?? previous
-  if (navigate) writeHash(big ? base : exploreAddress(selected?.key), big)
+  if (navigate) writeRoute(big ? base : exploreAddress(selected?.key), big)
   foldNote()
   let before = dims()
   stopMotion()
@@ -3253,7 +3451,23 @@ function zoom(navigate = true, choice = null, initial = false, camera = null, sh
     }
   }
 }
-const slugs = ['jidou-navi', 'el-alto', 'calibrar', 'agile']
+// Keep the original scene keys internally. Only camera, tab and pin state
+// belongs in the fragment. The file-based artwork export uses fragments alone.
+function pageURL(value) {
+  if (location.protocol === 'file:') return value
+  const english = value.startsWith('#en/')
+  const key = value.slice(english ? 4 : 1)
+  const page = byKey.get(key) || byKey.get(key.split('/')[0])
+  if (!page) return '/' + value
+  const detail = key.slice(page.key.length + 1)
+  return page.paths[Number(english)] + (detail ? '#' + detail : '')
+}
+function currentRoute(url = location) {
+  const page = byPath.get(url.pathname)
+  if (!page) return url.hash
+  const prefix = page.paths[1] === url.pathname ? '#en/' : '#'
+  return prefix + page.key + (url.hash ? '/' + url.hash.slice(1) : '')
+}
 const jobsInURL = ['', 'jlrt', 'hoteleria']
 function address(id, index = -1, job = 0) {
   return (
@@ -3263,14 +3477,15 @@ function address(id, index = -1, job = 0) {
     (index !== -1 ? '/' + slugs[index] : id === 2 && job ? '/' + jobsInURL[job] : '')
   )
 }
-function writeHash(value, replace) {
+function writeRoute(value, replace) {
+  const url = pageURL(value)
   try {
-    const state = !replace ? { from: location.hash }
-      : fromPagePath(value) === fromPagePath(location.hash) ? history.state : { from: history.state?.from }
-    history[replace ? 'replaceState' : 'pushState'](state, '', value)
+    const state = !replace ? { from: currentRoute() }
+      : fromPagePath(value) === fromPagePath(currentRoute()) ? history.state : { from: history.state?.from }
+    history[replace ? 'replaceState' : 'pushState'](state, '', url)
   } catch {
-    if (replace) location.replace(value)
-    else location.hash = value
+    if (replace) location.replace(url)
+    else location.assign(url)
   }
 }
 function fromPage() {
@@ -3285,9 +3500,7 @@ function fromPagePath(hash) {
 function backInLanguage(target) {
   // A previous entry can change in place (for example, switching
   // experience tabs before going Forward). Honor the visible return label.
-  window.addEventListener('popstate', () => {
-    if (location.hash !== target) writeHash(target,true)
-  }, {once:true})
+  pendingBack = target
   history.back()
 }
 function projectReturn() {
@@ -3313,7 +3526,7 @@ function returnToOverview() {
 function leaveProject() {
   const dest = projectReturn()
   if (dest.reuse) return backInLanguage(dest.url)
-  writeHash(address(1),true)
+  writeRoute(address(1),true)
   layout(1,-1)
 }
 function visit(id, project = -1, slow = false, keepExploring = false) {
@@ -3327,34 +3540,38 @@ function visit(id, project = -1, slow = false, keepExploring = false) {
   const keep = big && keepExploring
   const url = address(id, project) + (keep && id !== 4 ? t('/explorar','/explore') : '')
   if (active === id && id === 5 && !big && contactOrigin()) saveGallery({inquiry:null})
-  if (location.hash !== url) {
+  if (currentRoute() !== url) {
     if (big) rememberCamera()
     // Section changes leave a reader at the article they actually saw,
     // even if they opened the room or changed the shelf earlier in this visit.
     if (active >= 0 && !big && project < 0 &&
         (window.scrollY || page.scrollTop || noteSource || history.state?.reading))
       rememberReading('navigation', carryNote()?.key)
-    writeHash(url, false)
+    writeRoute(url, false)
   }
   layout(id, project, slow, false, 0, false, keep)
 }
 // Links shared from the previous portfolio used English fragments. Explicit
 // scene links keep their language even when the browser preference differs.
 function resolveEntry() {
-  const key = location.hash.slice(1).replace(/\/+$/, '')
-  if (key && key !== location.hash.slice(1)) writeHash('#' + key, true)
+  const key = currentRoute().slice(1).replace(/\/+$/, '')
   const sections = {home:'inicio',about:'sobre-mi',experience:'experiencia',projects:'proyectos',education:'educacion',contact:'contacto'}
   const target = Object.hasOwn(sections,key) ? sections[key] :
     slugs.includes(key) ? 'proyectos/' + key : ''
-  if (key && !target) return
+  if (key && !target) {
+    if (key !== currentRoute().slice(1) || location.pathname === '/') writeRoute('#' + key, true)
+    return '#' + key
+  }
   let locale
   try { locale = localStorage.getItem('portfolio-lang') } catch { /* Storage can be disabled. */ }
   if (locale !== 'es' && locale !== 'en') locale = navigator.language.startsWith('es') ? 'es' : 'en'
-  if (target || locale === 'en') writeHash('#' + (locale === 'en' ? 'en/' : '') + (target || 'inicio'), true)
+  const entry = '#' + (locale === 'en' ? 'en/' : '') + (target || 'inicio')
+  // Keep x-default and incoming query parameters intact on a direct visit.
+  if (target) writeRoute(entry, true)
+  return entry
 }
 function route(init = false) {
-  resolveEntry()
-  const keys = location.hash.slice(1).split('/')
+  const keys = resolveEntry().slice(1).split('/')
   const previousLocale = lang
   lang = keys[0] === 'en' ? 1 : 0
   if (lang) keys.shift()
@@ -3597,11 +3814,12 @@ function toggleLang() {
   if (big) holdFrame()
   const selection = carryNote()
   const scroll = readingPosition()
+  const story = part >= 0 && panel.querySelector('.projectStory[open]')?.getBoundingClientRect()
   foldNote()
   stopMotion()
   lang = 1 - lang
   try { localStorage.setItem('portfolio-lang', lang ? 'en' : 'es') } catch { /* Use the URL alone. */ }
-  writeHash(big ? exploreAddress(selection?.key) : address(active, part, jobID), true)
+  writeRoute(big ? exploreAddress(selection?.key) : address(active, part, jobID), true)
   header()
   if (active !== -1) {
     read()
@@ -3610,8 +3828,12 @@ function toggleLang() {
     sceneTransition = true
     try { restoreNote(selection) } finally { sceneTransition = false }
     restorePosition(scroll)
-    updateTitle()
+    // Different line breaks can push the last row under the phone controls.
+    // Only follow the note when it was in view before switching languages.
+    if (story && story.top >= 0 && story.bottom <= innerHeight + 1)
+      panel.querySelector('.projectStory[open]')?.scrollIntoView({block:'nearest',behavior:'instant'})
   }
+  updateTitle()
   $('#nav .language').focus({ preventScroll: true })
 }
 document.addEventListener('click', (e) => {
@@ -3624,7 +3846,7 @@ document.addEventListener('click', (e) => {
   if (internal && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
     e.preventDefault()
     rememberReading('.'+internal.classList[0])
-    writeHash(internal.hash, false)
+    writeRoute(currentRoute(internal), false)
     if (internal.classList.contains('caseContact')) saveGallery({inquiry: part})
     return route()
   }
@@ -3635,7 +3857,11 @@ document.addEventListener('click', (e) => {
     rememberReading('[data-case="' + Number(linkToProject.dataset.case) + '"]')
     return visit(1, Number(linkToProject.dataset.case))
   }
-  const b = e.target.closest('button')
+  const b = e.target.closest('button, a[data-go], a[data-project]')
+  if (b?.matches('a')) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return
+    e.preventDefault()
+  }
   if (!e.target.closest('#index,#menu')) closeMenu()
   if (e.target === letter) {
     const r = letter.getBoundingClientRect()
@@ -3658,6 +3884,13 @@ document.addEventListener('click', (e) => {
   if (d.act === 'prev' || d.act === 'next') return setSlide(slide + (d.act === 'next' ? 1 : -1), d.act)
   if (d.job !== undefined) return chooseJob(+d.job)
   if (d.shelf !== undefined) return changeShelf(d.shelf)
+  if (d.brew) return changeBrew(b)
+  if (d.press !== undefined) return benchPress(b)
+  if (d.member !== undefined){
+    featuredMember=(featuredMember+1)%members.length
+    b.innerHTML=communityMember()
+    return
+  }
   if (d.drawMachine !== undefined) return drawMachine()
   if (b.classList.contains('back')) return leaveProject()
   if (d.go !== undefined) return visit(+d.go, -1, e.shiftKey)
@@ -3702,6 +3935,10 @@ document.addEventListener('click', (e) => {
   }
 })
 document.addEventListener('keydown', (e) => {
+  if(e.repeat && e.key==='Enter' && e.target.matches?.('[data-press]')){
+    e.preventDefault()
+    return
+  }
   if (e.key === 'Escape' && !credit.hidden) {
     e.preventDefault()
     return showCredit(false)
@@ -3761,6 +3998,12 @@ document.addEventListener('keydown', (e) => {
     return
   }
   if (e.key === 'Escape') {
+    const story = panel.querySelector('.projectStory[open]')
+    if (part >= 0 && story) {
+      story.open = false
+      story.querySelector('summary').focus()
+      return
+    }
     if (part >= 0) return leaveProject()
     else if (big) zoom()
     else if (active >= 0) returnToOverview()
@@ -3975,7 +4218,6 @@ nominal.addEventListener('change', () => {
   for (const anim of document.getAnimations()) anim.cancel()
   if (active >= 0) frame(stillAngle)
 })
-window.addEventListener('hashchange', () => route())
 let viewWidth = innerWidth, viewHeight = innerHeight
 window.addEventListener('resize', () => {
   if (viewWidth === innerWidth && viewHeight === innerHeight) return
@@ -4025,6 +4267,12 @@ function arrive() {
   headline.replaceChildren(source,line)
   origin.insertAdjacentHTML('beforeend',tr(greetings))
   document.body.classList.add('arrival','opening')
+  const skip = document.createElement('button')
+  skip.type = 'button'
+  skip.id = 'skipIntro'
+  skip.textContent = t('Saltar intro','Skip intro')
+  skip.insertAdjacentHTML('beforeend',ic('ChevronRight')+ic('ChevronRight'))
+  document.body.prepend(skip)
   const welcome = origin.querySelector('.welcome')
   const ticks = []
   const welcomeIn = 420, welcomeOut = 165
@@ -4035,10 +4283,9 @@ function arrive() {
   }
   const written = ticks.at(-1)
   const moveAt = written + 150, glide = 350, revealAt = moveAt + glide + 16
-  const fadeIn = 165, stagger = 54, hold = 750, duration = 510, interval = 335
-  // Count the pause from the last drawing's final detail.
-  const drawn = revealAt + (art.length - 1) * stagger + sketchDuration
-  const start = drawn + hold
+  const fadeIn = 165, stagger = 54, duration = 850, interval = 460
+  // The first fill starts on the last ink stroke.
+  const start = revealAt + (art.length - 1) * stagger + sketchDuration
   const finished = start + interval * (art.length - 1) + duration
 
   // The sentence itself settles above the drawings. Measure its resting slot
@@ -4102,6 +4349,7 @@ function arrive() {
     cancelAnimationFrame(frameId)
     gate.abort()
     while (filled < plans.length) revealNext()
+    skip.remove()
     welcome.remove()
     if (line.isConnected) headline.textContent = sentence
     document.body.classList.remove('arrival','opening')
@@ -4196,10 +4444,10 @@ route(true)
 // Native restoration can skip a scrolling article. Let the first layout
 // position the note and measure the sticky header before restoring the reader.
 if (historyLoad && history.state?.scroll) {
-  const {hash} = location
+  const hash = currentRoute()
   const {scroll} = history.state
   const resume = () => {
-    if (location.hash === hash) restorePosition(scroll)
+    if (currentRoute() === hash) restorePosition(scroll)
   }
   window.addEventListener('pageshow', () => {
     requestAnimationFrame(() => requestAnimationFrame(resume))

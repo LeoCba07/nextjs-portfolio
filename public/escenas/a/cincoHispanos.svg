@@ -1,27 +1,85 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112">
-  <title>Café Cinco Hispanos</title>
-  <g shape-rendering="crispEdges">
-    <path fill="#040b17" d="M3 92h80v4h11v3h4v4H86v3H32v-2H15v-3H3z"/>
-    <!-- Crimped foil, side gusset and cherries -->
-    <path fill="#070914" d="M8 5h68v13h4v7h3v50h-2v14h3v8H70v3H7V88h2V76H6V29h2v-8h2v-4H8z"/>
-    <path fill="#303039" d="M10 7h64v10H10zM12 18h56v9h-4v58h4v12H10V87h2V76H8V29h2v-7h2z"/>
-    <path fill="#191921" d="M12 21h55v73H12zM10 9h64v3H10z"/>
-    <path fill="#5b5760" d="M10 7h64v1H10zM11 13h49v1H11zM11 24h3v6h-3zM9 32h2v15H9zM11 90h4v2h-4z"/>
-    <path fill="#100f18" d="M65 18h9v4h4v5h3v47h-3v14h3v6H67V83h-4V29h2z"/>
-    <path fill="#48424a" d="M71 20h3v6h2v9h-2v21h-2V31h-3v-6h2zM76 42h2v14h-2z"/>
-    <path fill="#ae342a" d="M9 36h7v-5h2v8h4v2h-6v4h-5v-3h3v-4H9zM56 20h6v4h-3v3h-4zM55 68h6v4h-3v4h-4zM19 76h3v6h-7v-3h4z"/>
-    <path fill="#6a272b" d="M13 25h6v3h3v3h-5v-2h-4zM60 30h3v6h-5v-3h2zM64 43h-7v-6h3v3h4zM23 73h8v4h-5v-2h-3zM11 69h5v6h-2v-2h-3zM40 77h6v-6h4v10H39z"/>
-    <path fill="#cf3328" d="M8 57h56v11H8zM10 87h56v5H10z"/>
-    <path fill="#7d2022" d="M64 57h12v-2h5v11h-6v2H64zM66 87h12v2H66z"/>
-    <path fill="#ffc567" d="M9 56h55v1H9zM9 68h55v1H9zM12 91h42v1H12zM15 15h30v1H15z"/>
-  </g>
-  <circle cx="37" cy="34" r="18" fill="#30181c" stroke="#c4863d" stroke-width="1.7"/>
-  <circle cx="37" cy="34" r="15.5" fill="#e1a650" stroke="#ffdf94"/>
-  <path fill="#ffeea6" d="M23 30a15 15 0 0 1 26-5L27 44a15 15 0 0 1-4-14"/>
-  <path fill="#2b191e" d="M31 22h14l-1 5h-9l-1 4q10-3 11 6c1 9-13 13-16 5l2-4q6 7 9 1c2-5-4-7-11-3z"/>
-  <text x="36" y="54" font-family="Georgia,serif" text-anchor="middle" fill="#ffe49c" font-size="6.7" font-weight="bold" letter-spacing=".3">HISPANOS</text>
-  <text x="36" y="65.5" font-family="Arial,sans-serif" text-anchor="middle" fill="#fffbdb" font-size="8" font-weight="900" letter-spacing="1">CAFÉ</text>
-  <g shape-rendering="crispEdges">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112" shape-rendering="crispEdges">
+<rect x="13" y="105" width="68" height="3" fill="#060c1c"/>
+<rect x="19" y="108" width="72" height="2" fill="#060c1c"/>
+<path fill="#090d1c" d="M20 107V10h2V6h3V4h49v2h4v4h2v97h-2v2H22v-2z"/>
+<rect x="22" y="10" width="56" height="96" fill="#edd496"/>
+<rect x="24" y="7" width="52" height="5" fill="#dec178"/>
+<rect x="27" y="6" width="46" height="2" fill="#dec178"/>
+<rect x="28" y="7" width="30" height="1" fill="#ffffff77"/>
+<rect x="22" y="105" width="56" height="2" fill="#dec178"/>
+<rect x="22" y="35" width="56" height="1" fill="#b03224"/>
+<rect x="22" y="37" width="56" height="46" fill="#ad201a"/>
+<rect x="22" y="39" width="56" height="42" fill="#c22520"/>
+<path stroke="#ab261e" stroke-width="1" fill="none" d="M22 45l13 -5 17 5 15 -5 11 5"/>
+<path stroke="#ab261e" stroke-width="1" fill="none" d="M22 51l13 -5 17 5 15 -5 11 5"/>
+<path stroke="#ab261e" stroke-width="1" fill="none" d="M22 57l13 -5 17 5 15 -5 11 5"/>
+<path stroke="#ab261e" stroke-width="1" fill="none" d="M22 63l13 -5 17 5 15 -5 11 5"/>
+<path stroke="#ab261e" stroke-width="1" fill="none" d="M22 69l13 -5 17 5 15 -5 11 5"/>
+<path stroke="#ab261e" stroke-width="1" fill="none" d="M22 75l13 -5 17 5 15 -5 11 5"/>
+<path stroke="#d9b76d" stroke-width="1" fill="none" d="M22 87l7 -3 7 3 7 -3 7 3 7 -3 7 3 7 -3 7 3"/>
+<path stroke="#d9b76d" stroke-width="1" fill="none" d="M22 90l7 -3 7 3 7 -3 7 3 7 -3 7 3 7 -3 7 3"/>
+<path stroke="#d9b76d" stroke-width="1" fill="none" d="M22 93l7 -3 7 3 7 -3 7 3 7 -3 7 3 7 -3 7 3"/>
+<path stroke="#d9b76d" stroke-width="1" fill="none" d="M22 96l7 -3 7 3 7 -3 7 3 7 -3 7 3 7 -3 7 3"/>
+<path stroke="#d9b76d" stroke-width="1" fill="none" d="M22 99l7 -3 7 3 7 -3 7 3 7 -3 7 3 7 -3 7 3"/>
+<path stroke="#d9b76d" stroke-width="1" fill="none" d="M22 102l7 -3 7 3 7 -3 7 3 7 -3 7 3 7 -3 7 3"/>
+<circle cx="50" cy="38" r="15" fill="#481a12"/>
+<circle cx="50" cy="38" r="14" fill="#ffda4e"/>
+<circle cx="50" cy="38" r="13" fill="#8b4518"/>
+<circle cx="50" cy="38" r="12" fill="#ffdc54"/>
+<g transform="rotate(-65 50 38)">
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="29" font-size="2.9" font-family="Arial, sans-serif" font-weight="bold" fill="#351b17" textLength="1.85" lengthAdjust="spacingAndGlyphs" >C</text>
+</g>
+<g transform="rotate(-55 50 38)">
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="29" font-size="2.9" font-family="Arial, sans-serif" font-weight="bold" fill="#351b17" textLength="1.85" lengthAdjust="spacingAndGlyphs" >I</text>
+</g>
+<g transform="rotate(-45 50 38)">
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="29" font-size="2.9" font-family="Arial, sans-serif" font-weight="bold" fill="#351b17" textLength="1.85" lengthAdjust="spacingAndGlyphs" >N</text>
+</g>
+<g transform="rotate(-35 50 38)">
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="29" font-size="2.9" font-family="Arial, sans-serif" font-weight="bold" fill="#351b17" textLength="1.85" lengthAdjust="spacingAndGlyphs" >C</text>
+</g>
+<g transform="rotate(-25 50 38)">
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="29" font-size="2.9" font-family="Arial, sans-serif" font-weight="bold" fill="#351b17" textLength="1.85" lengthAdjust="spacingAndGlyphs" >O</text>
+</g>
+<g transform="rotate(-15 50 38)">
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="29" font-size="2.9" font-family="Arial, sans-serif" font-weight="bold" fill="#351b17" textLength="1.85" lengthAdjust="spacingAndGlyphs" > </text>
+</g>
+<g transform="rotate(-5 50 38)">
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="29" font-size="2.9" font-family="Arial, sans-serif" font-weight="bold" fill="#351b17" textLength="1.85" lengthAdjust="spacingAndGlyphs" >H</text>
+</g>
+<g transform="rotate(5 50 38)">
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="29" font-size="2.9" font-family="Arial, sans-serif" font-weight="bold" fill="#351b17" textLength="1.85" lengthAdjust="spacingAndGlyphs" >I</text>
+</g>
+<g transform="rotate(15 50 38)">
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="29" font-size="2.9" font-family="Arial, sans-serif" font-weight="bold" fill="#351b17" textLength="1.85" lengthAdjust="spacingAndGlyphs" >S</text>
+</g>
+<g transform="rotate(25 50 38)">
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="29" font-size="2.9" font-family="Arial, sans-serif" font-weight="bold" fill="#351b17" textLength="1.85" lengthAdjust="spacingAndGlyphs" >P</text>
+</g>
+<g transform="rotate(35 50 38)">
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="29" font-size="2.9" font-family="Arial, sans-serif" font-weight="bold" fill="#351b17" textLength="1.85" lengthAdjust="spacingAndGlyphs" >A</text>
+</g>
+<g transform="rotate(45 50 38)">
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="29" font-size="2.9" font-family="Arial, sans-serif" font-weight="bold" fill="#351b17" textLength="1.85" lengthAdjust="spacingAndGlyphs" >N</text>
+</g>
+<g transform="rotate(55 50 38)">
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="29" font-size="2.9" font-family="Arial, sans-serif" font-weight="bold" fill="#351b17" textLength="1.85" lengthAdjust="spacingAndGlyphs" >O</text>
+</g>
+<g transform="rotate(65 50 38)">
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="29" font-size="2.9" font-family="Arial, sans-serif" font-weight="bold" fill="#351b17" textLength="1.85" lengthAdjust="spacingAndGlyphs" >S</text>
+</g>
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="46" font-size="18" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" fill="#2c1719" textLength="16" lengthAdjust="spacingAndGlyphs" >5</text>
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="49.5" y="45" font-size="16.5" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" fill="#b31e17" textLength="14" lengthAdjust="spacingAndGlyphs" >5</text>
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="49" font-size="2.4" font-family="Arial, sans-serif" font-weight="bold" fill="#351b17" textLength="14" lengthAdjust="spacingAndGlyphs" >DESDE 1960</text>
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="67" font-size="15" font-family="Arial, sans-serif" font-weight="bold" fill="#fff6dc" textLength="28" lengthAdjust="spacingAndGlyphs" >CAFÉ</text>
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="73" font-size="5" font-family="Arial, sans-serif" font-weight="bold" fill="#fff9df" textLength="29" lengthAdjust="spacingAndGlyphs" >TORRADO MOLIDO</text>
+<rect x="36" y="76" width="28" height="4" fill="#eed189"/>
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="79" font-size="2.6" font-family="Arial, sans-serif" font-weight="bold" fill="#431f19" textLength="24" lengthAdjust="spacingAndGlyphs" >CAFÉ 100% ARÁBICA</text>
+<rect x="22" y="82" width="56" height="4" fill="#2b1814"/>
+<text shape-rendering="geometricPrecision" text-anchor="middle" x="50" y="85" font-size="2.7" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" fill="#ffe1ad" textLength="47" lengthAdjust="spacingAndGlyphs" >Café torrado con 10% de azúcar molido</text>
+<path fill="#0003" d="M22 11h6l-3 7v85h3v4h-6zM78 10h-4v5h2v85h-4v7h6zM29 103h34v2H29z"/>
+<path fill="#fff3" d="M26 19h1v60h-1zM26 90h1v7h-1zM28 11h26v1H28zM25 101h5v1h-5z"/>
+<g transform="translate(30 35) scale(.71)">  <g shape-rendering="crispEdges">
     <!-- Espresso and saucer -->
     <path fill="#080c15" d="M50 78h35v3h10v11H82v4h16v5H88v4H49v-3h-6v-6h11v-4h-4z"/>
     <path fill="#c7c6bd" d="M81 82h11v2h2v5h-3v3H80z"/>
@@ -35,4 +93,5 @@
     <path fill="#91482a" d="M32 98h4v-3h6v5h-4v3h-6zM21 100h4v-2h4v5h-2v2h-6z"/>
     <path fill="#e09052" d="M32 99h4v-2h3v-2h2v3h-4v2h-5zM22 100h4v2h-4z"/>
   </g>
+</g>
 </svg>

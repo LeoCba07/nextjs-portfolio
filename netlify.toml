@@ -9,3 +9,8 @@
   for = "/escenas/a/day/*"
   [headers.values]
     Cache-Control = "public, max-age=600"
+
+[[headers]]
+  for = "/escenas/a/*.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=600"

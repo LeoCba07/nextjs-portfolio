@@ -1,18 +1,18 @@
 # Leandro Trabucco
 
-[Portfolio in English](https://leandrotrabucco.me/#en/inicio) · [En español](https://leandrotrabucco.me/#inicio) · [Résumé](public/Leandro_Trabucco_Resume.pdf) · [CV en español](public/Leandro_Trabucco_Curriculum.pdf) · [LinkedIn](https://www.linkedin.com/in/leandro-trabucco/)
+[Portfolio in English](https://leandrotrabucco.me/en) · [En español](https://leandrotrabucco.me/es) · [Résumé](public/Leandro_Trabucco_Resume.pdf) · [CV en español](public/Leandro_Trabucco_Curriculum.pdf) · [LinkedIn](https://www.linkedin.com/in/leandro-trabucco/)
 
 Hey, I’m Leo. I’m a full-stack developer and QA specialist at Communities.Tech. I also co-founded [JLRT Software](https://jlrt-software.com.ar) in Córdoba, Argentina.
 
 I’ve worked at a gas station in Argentina, at hotels and restaurants in Japan, and at the desk in my apartment. I rebuilt six of those places from maps, public photos and memory. They’re how you get around my portfolio.
 
-[![Six places, from the YPF station to my home office. Each miniature opens a different part of the portfolio.](public/images/projects/portfolio-1.png)](https://leandrotrabucco.me/#en/inicio)
+[![Six places, from the YPF station to my home office. Each miniature opens a different part of the portfolio.](public/images/projects/portfolio-1.png)](https://leandrotrabucco.me/en)
 
 ## Take a look around
 
-[About me](https://leandrotrabucco.me/#en/sobre-mi) · [Projects](https://leandrotrabucco.me/#en/proyectos) · [Experience](https://leandrotrabucco.me/#en/experiencia) · [Education](https://leandrotrabucco.me/#en/educacion) · [Hobbies](https://leandrotrabucco.me/#en/hobbies) · [Contact](https://leandrotrabucco.me/#en/contacto)
+[About me](https://leandrotrabucco.me/en/about) · [Projects](https://leandrotrabucco.me/en/projects) · [Experience](https://leandrotrabucco.me/en/experience) · [Education](https://leandrotrabucco.me/en/education) · [Hobbies](https://leandrotrabucco.me/en/hobbies) · [Contact](https://leandrotrabucco.me/en/contact)
 
-At YPF, the sound of the morning train meant I was almost done with my shift. You can see it go by in [the station scene](https://leandrotrabucco.me/#en/sobre-mi/explore/tren). In [my office](https://leandrotrabucco.me/#en/hobbies), the controller shows what I’ve been playing, the monitor opens my GitHub activity and the books open my reading list.
+At YPF, the sound of the morning train meant I was almost done with my shift. You can see it go by in [the station scene](https://leandrotrabucco.me/en/about#explore/tren). In [my office](https://leandrotrabucco.me/en/hobbies), the controller shows what I’ve been playing, the monitor opens my GitHub activity and the books open my reading list.
 
 | [YPF · About me](public/images/projects/portfolio-2.png) | [Café Med · Projects](public/images/projects/portfolio-3.png) | [My desk · Bookshelf](public/images/projects/portfolio-4.png) |
 | --- | --- | --- |
@@ -27,9 +27,11 @@ At YPF, the sound of the morning train meant I was almost done with my shift. Yo
 
 ## How the scenes work
 
-Each place has 48 pre-rendered camera angles. The browser loads nearby views as you rotate. The markers follow their objects and disappear when a wall blocks the view. My office window follows daylight in Córdoba, Argentina. The WebP frames, artwork and browser code are in [public/escenas](public/escenas).
+Each place has 48 pre-rendered camera angles. The browser loads nearby views as you rotate. The markers follow their objects and disappear when a wall blocks the view. My office window follows daylight in Córdoba, Argentina.
 
-Next.js serves [the homepage](src/portfolio/index.html) as a static document. The [GitHub and Steam routes](src/app/api) fetch public activity when you open the corresponding objects. They work without account keys. The page reuses recent results when you switch objects or languages and refreshes them while the profile is open. The original 3D models and reference photos stay outside this repository.
+Try [stepping out of the elevator in Ginza](https://leandrotrabucco.me/en/contact#explore/bell-desk). Each first-person clip loads when you open its marker. Tap to pause or replay it. With reduced motion enabled, you’ll see a still from the same scene. The WebP frames, silent MP4 clips, artwork and browser code are in [public/escenas](public/escenas).
+
+Next.js builds [static pages](src/portfolio/pages.mjs) for each section and project in Spanish and English. Each URL has its own metadata and language links. Earlier links with fragments still work. The [GitHub and Steam routes](src/app/api) fetch public activity when you open the corresponding objects. They work without account keys. The page reuses recent results when you switch objects or languages and refreshes them while the profile is open. The original 3D models and reference photos stay outside this repository.
 
 ## Run locally
 
@@ -44,9 +46,11 @@ Open [localhost:3000](http://localhost:3000). Select **Explore** to rotate a roo
 
 On a phone, **Back** and **Sections** stay within reach as you scroll. Look for them at the bottom in portrait or in the header in the two-column landscape view. Tap **Sections** to switch places. Tap **Explore** or the room itself to look around. **Hobbies** opens directly at the desk. Tap a diamond for a detail, then swipe across it or use the arrows beside its title to see another one.
 
-- With the local server running, use `npm run check:portfolio` in a second terminal. It checks navigation, camera controls, mobile gestures, the gallery and day/night transitions in both languages. Profile tests use simulated responses. Set `PORTFOLIO_LOCAL_PORT` if you changed the port.
+- With the local server running, use `npm run check:portfolio` in a second terminal. It checks the sitemap, localized pages, navigation, camera controls, mobile gestures, the gallery and day/night transitions in both languages. Profile tests use simulated responses. Set `PORTFOLIO_LOCAL_PORT` if you changed the port.
 - `npm run lint` and `npm run build` check the code and create a production build.
 - `npm run export:portfolio` recreates the README screenshots, share card and LinkedIn artwork from the checked-in scenes.
 - `npm run export:phone-decks` renders the four project previews in phone and browser frames.
 
 The image exporters use Puppeteer. The share card and README images live in [public/images](public/images). The additional social images stay in the local `screenshots/` folder.
+
+[Band and company logo credits](public/escenas/credits.txt)
