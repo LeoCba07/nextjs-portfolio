@@ -23,9 +23,15 @@
   --accent: #ffcc6c;
   --rule: rgba(171, 197, 225, 0.16);
   --grad: #18273c;
+  /* Keep the background full bleed and the controls inside the usable display. */
+  --top-inset: env(safe-area-inset-top, 0px);
+  --bottom-inset: env(safe-area-inset-bottom, 0px);
+  --side-inset: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --safe-height: calc(100svh - var(--top-inset) - var(--bottom-inset));
+  --safe-width: calc(100vw - 2 * var(--side-inset));
   --head: clamp(86px, 11vh, 115px);
   --foot: clamp(54px, 7.6vh, 80px);
-  --stage: max(540px, calc(100svh - var(--head) - var(--foot)));
+  --stage: max(540px, calc(var(--safe-height) - var(--head) - var(--foot)));
 }
 html {
   background: var(--ink);
@@ -65,7 +71,8 @@ button {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
-button:disabled {
+button:disabled,
+button[aria-disabled=true] {
   opacity: 0.35;
   cursor: default;
 }
@@ -74,7 +81,7 @@ button {
   transition: color 0.18s;
 }
 a:hover,
-button:not(:disabled):hover {
+button:not(:disabled,[aria-disabled=true]):hover {
   color: var(--accent);
 }
 img,
@@ -124,6 +131,8 @@ svg {
 #wrap {
   margin: auto;
   width: min(1510px, 92%);
+  max-width: calc(var(--safe-width) - 12px);
+  padding-bottom: var(--bottom-inset);
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -400,7 +409,7 @@ footer button svg {
 }
 #scene .model {
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   width: min(99cqw, calc((100cqh - 39px) * 1.45588));
   height: auto;
   aspect-ratio: 792/544;
@@ -977,7 +986,7 @@ dialog.shot {
   :root {
     --head: 76px;
     --foot: 66px;
-    --stage: max(536px, calc(100svh - var(--head) - var(--foot)));
+    --stage: max(536px, calc(var(--safe-height) - var(--head) - var(--foot)));
   }
   #wrap {
     width: 92%;
@@ -1133,7 +1142,7 @@ dialog.shot {
     font-size: 12px;
   }
   #detail.big #scene {
-    height: calc(100svh - var(--head) - 90px);
+    height: calc(var(--safe-height) - var(--head) - 90px);
     min-height: 330px;
     overflow: auto;
   }
@@ -1264,6 +1273,9 @@ dialog.shot {
   box-shadow: 0 9px 24px #04091450;
   border-radius: 5px;
   transition: border-color .18s, transform .2s;
+}
+.screen img, .photoScroll img {
+  background: center / contain no-repeat;
 }
 .screen img {
   width: 100%;
@@ -1430,7 +1442,7 @@ html {
 main {
   grid-template-columns: minmax(0, 1fr);
 }
-@media (min-width: 801px) and (min-aspect-ratio: 4/5) {
+@media (min-width: 801px) and (aspect-ratio > 4/5) {
   #home {
     padding-top: clamp(7px, 1.7vh, 30px);
   }
@@ -1484,7 +1496,7 @@ main {
     font-size: 12px;
   }
   #detail.big #scene {
-    height: min(calc(100svh - var(--head) - 100px), 107vw);
+    height: min(calc(var(--safe-height) - var(--head) - 100px), 107vw);
     overflow: visible;
   }
   #detail.big .model {
@@ -1517,9 +1529,6 @@ main {
   }
   .pin span {
     display: none;
-  }
-  #wrap {
-    max-width: 100%;
   }
 }
 #home .cap b:after {
@@ -1594,8 +1603,8 @@ main {
     scrollbar-gutter: auto;
   }
   .pin {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
   }
 }
 @media (max-width: 620px) {
@@ -1780,9 +1789,12 @@ dialog h2:not(.sr) {
   padding-right: 24px;
 }
 dialog.shot {
+  --dialog-width: min(96vw, var(--safe-width) - 8px);
+  --capture-height: calc(min(94svh, var(--safe-height)) - 109px);
+  inset: var(--top-inset) var(--side-inset) var(--bottom-inset);
   width: fit-content;
-  max-width: 96vw;
-  max-height: 96svh;
+  max-width: var(--dialog-width);
+  max-height: min(96svh, var(--safe-height));
 }
 dialog.shot[open] {
   display: flex;
@@ -1802,8 +1814,8 @@ dialog.shot[open] {
 .photoScroll {
   display: flex;
   min-height: 0;
-  max-width: calc(96vw - 2px);
-  max-height: calc(94svh - 109px);
+  max-width: calc(var(--dialog-width) - 2px);
+  max-height: var(--capture-height);
   overflow: auto;
   overscroll-behavior: contain;
   background: #0b1220;
@@ -1823,15 +1835,27 @@ html:has(#letter[open]) {
 }
 .shot .photoScroll img {
   flex: none;
-  width: auto;
   height: auto;
   margin: auto;
-  max-height: calc(94svh - 109px);
-  max-width: min(100%, calc(96vw - 2px));
+  max-height: var(--capture-height);
+  max-width: min(100%, calc(var(--dialog-width) - 2px));
 }
 .shot:not(.magnified) .photoScroll img {
   flex-shrink: 1;
   min-height: 0;
+}
+/* Keep the controls still across different captures, even before they load. */
+.shot.mobileCapture {--capture-width:600px;--capture-ratio:calc(600 / 1333)}
+.shot[data-project=el-alto] {--capture-width:1280px;--capture-ratio:calc(1280 / 650)}
+.shot[data-project=calibrar] {--capture-width:2560px;--capture-ratio:calc(16 / 9)}
+.shot[data-project=agile] {--capture-width:1440px;--capture-ratio:1.6}
+.shot:not(.magnified) .photoScroll {
+  width:min(var(--capture-width),calc(var(--dialog-width) - 2px),calc(var(--capture-height) * var(--capture-ratio)));
+  aspect-ratio:var(--capture-ratio);
+  margin-inline:auto;
+}
+.shot:not(.magnified) .photoScroll img {
+  max-width:100%;max-height:100%;object-fit:contain;
 }
 .shot.magnified .photoScroll img {
   max-width: none;
@@ -1840,7 +1864,7 @@ html:has(#letter[open]) {
   height: auto;
 }
 .shot.magnified .photoScroll {
-  width: calc(96vw - 2px);
+  width: calc(var(--dialog-width) - 2px);
   cursor: grab;
   user-select: none;
 }
@@ -1860,6 +1884,10 @@ html:has(#letter[open]) {
 .shot .lighttools {
   flex: none;
   gap: clamp(10px, 3vw, 20px);
+}
+.shot .lighttools .nums {
+  min-width:3.1em;
+  text-align:center;
 }
 .shot .lighttools button {
   min-width: 44px;
@@ -1937,7 +1965,7 @@ dialog > button[data-act='dismiss'] {
     animation-iteration-count: 3;
   }
   dialog.shot {
-    width: 96vw;
+    width: var(--dialog-width);
   }
   .shot.magnified .photoScroll img {
     width: max(215%, 800px);
@@ -2236,7 +2264,7 @@ dialog.item-places {
   color: var(--cream);
   font-size: 0.96em;
   line-height: 1.22;
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 .volumes a:focus-visible {
   outline-offset: -1px;
@@ -2375,7 +2403,7 @@ dialog.objectNote {
 .itemGrid .itemCopy {
   padding-right: 32px;
 }
-@media (min-width: 801px) and (min-aspect-ratio: 4/5) {
+@media (min-width: 801px) and (aspect-ratio > 4/5) {
   .interest {
     padding-block: clamp(8px, 1.14vh, 16px);
   }
@@ -2396,7 +2424,7 @@ dialog.objectNote {
     padding-top: 8px;
   }
   #detail.big {
-    height: calc(100svh - var(--head));
+    height: calc(var(--safe-height) - var(--head));
     grid-template-rows: 1fr;
   }
   #detail .loc {
@@ -3052,7 +3080,7 @@ dialog.objectNote {
   translate: var(--pan-x, 0px) var(--pan-y, 0px);
 }
 #detail.big #scene.panning .model {
-  touch-action: none;
+  touch-action: pinch-zoom;
   cursor: move;
 }
 #detail.big #scene .loc {
@@ -3104,7 +3132,7 @@ dialog.objectNote {
 }
 @media (max-width: 800px), (max-aspect-ratio: 4/5) {
   #detail.big #scene:not(.closeup) {
-    height: calc(100svh - var(--head) - 156px);
+    height: calc(var(--safe-height) - var(--head) - 156px);
     min-height: 220px;
   }
   #detail.big #tools {
@@ -3571,7 +3599,7 @@ body:has(#detail.big).open #nav #menu {
   display: flex;
 }
 #nav #index {
-  max-height: calc(100svh - var(--head) - 8px);
+  max-height: calc(var(--safe-height) - var(--head) - 8px);
   overflow-y: auto;
 }
 #panel .copy > .portrait ~ p.spoken {
@@ -3710,6 +3738,7 @@ body:has(#detail.big).open #nav #menu {
 }
 #annotation .snapshot {
   width: 100%;
+  aspect-ratio: auto 792 / 544;
   display: block;
   margin-bottom: 9px;
 }
@@ -3775,7 +3804,7 @@ body:has(#detail.big).open #nav #menu {
     font-size: 13px;
   }
   #detail.big #scene:not(.closeup) {
-    height: max(200px, calc(100svh - var(--head) - 106px));
+    height: max(175px, calc(var(--safe-height) - var(--head) - 106px));
   }
   #detail.big #scene:has(+ .docked) {
     height: clamp(175px, 38svh, 300px);
@@ -3844,6 +3873,7 @@ body:has(#detail.big).open #nav #menu {
   margin-inline: auto;
   width: min(380px, 100%);
   align-self: center;
+  touch-action: pan-y pinch-zoom;
 }
 #annotation.docked:has(.snapshot) .snapshot {
   width: 39%;
@@ -3859,7 +3889,7 @@ body:has(#detail.big).open #nav #menu {
     grid-template-columns: minmax(0, 1fr) min(42%, 350px);
     grid-template-rows: minmax(0, 1fr) auto;
     column-gap: 10px;
-    height: calc(100svh - var(--head) - 12px);
+    height: calc(var(--safe-height) - var(--head) - 12px);
     overflow: visible;
   }
   #detail.big #studio:has(.docked) #scene {
@@ -3907,7 +3937,7 @@ body:has(#detail.big).open #nav #menu {
 /* Let the image and the note share a phone's available height. Keep the tools in reach. */
 @media (max-width: 550px) and (orientation: portrait) {
   #detail.big #studio {
-    min-height: calc(100svh - var(--head) - var(--foot) - 30px);
+    min-height: calc(var(--safe-height) - var(--head) - var(--foot) - 30px);
   }
   #detail.big #scene:not(.closeup) {
     flex: 1 0 auto;
@@ -4006,7 +4036,7 @@ body:has(#detail.big).open #nav #menu {
 #nav #index button { grid-template-columns:1fr auto; padding-inline:12px; min-height:46px }
 #nav #index {right:0; left:auto; width:min(250px,87vw)}
 #nav #menu span {display:block}
-@media(min-width:801px) and (min-aspect-ratio:4/5){
+@media(min-width:801px) and (aspect-ratio > 4/5){
   #detail:not(.big) {grid-template-rows:minmax(0,1fr);grid-template-areas:'stage content'; padding-block:clamp(10px,3vh,42px)}
 }
 @media(min-width:1130px) {
@@ -4021,7 +4051,7 @@ body:has(#detail.big).open #nav #menu {
   .open #nav {gap:9px}
   .open #menu {font-size:12px;gap:4px}
   .open #nav #menu span {display:none}
-  .open #nav #menu::after {content:attr(aria-label);font-size:12px}
+  .open #nav #menu::after {content:attr(data-label);font-size:12px}
 }
 @media(max-width:406px){ .open #nav #menu::after {content:none} }
 /* Keep the office title in the empty margin at rest. Leave the complete
@@ -4069,12 +4099,12 @@ body:has(#detail.big).open #nav #menu {
   #detail.big #studio:has(.docked) {grid-template-columns:minmax(0,1fr) clamp(362px,34vw,535px);padding:0 2.5vw 0 0}
 }
 @media(max-height:520px) and (min-width:550px){
-  #detail.big #studio:has(.docked){height:calc(100svh - var(--head) - 22px);grid-template-columns:minmax(0,1fr) 38%}
+  #detail.big #studio:has(.docked){height:calc(var(--safe-height) - var(--head) - 22px);grid-template-columns:minmax(0,1fr) 38%}
   #detail.big #studio:has(.docked) #annotation .noteBody{max-height:calc(100svh - 214px);overflow:auto}
 }
 @media(max-width:800px) and (min-height:521px), (max-width:549px), (max-aspect-ratio:4/5) {
   #detail.big #studio:has(.docked){
-    height:calc(100svh - var(--head) - var(--foot) - 24px); min-height:315px;
+    height:calc(var(--safe-height) - var(--head) - var(--foot) - 24px); min-height:315px;
     grid-template-columns:100%; grid-template-rows:minmax(146px,1fr) clamp(129px,35svh,340px) 46px;
     gap:4px;
   }
@@ -4152,6 +4182,7 @@ body:has(#detail.big).open #nav #menu {
 .profileView .playedGame {display:flex;align-items:center;justify-content:space-between;padding:.48em 0;gap:12px;border-bottom:1px solid var(--rule);font-size:1.08em}
 .profileView .playedGame span:last-child {font:500 .88em Mono,monospace;white-space:nowrap;color:var(--muted)}
 .profileView a{margin-top:14px;scroll-margin-block:8px}
+#annotation .profileView > a {margin-top:0;min-height:40px}
 #annotation.fieldNote .noteBody .profileView a:focus-visible{outline-offset:2px}
 .profileView .heat{margin:1.35em 0 .65em;display:grid;grid-template-rows:repeat(7,auto);grid-template-columns:repeat(var(--weeks,14),minmax(0,1fr));gap:clamp(3px,.35vw,6px);grid-auto-flow:column}
 .heat i {aspect-ratio:1;display:block;background:#273649;border-radius:2px}
@@ -4187,7 +4218,7 @@ body:has(#detail.big).open #nav #menu {
 #annotation .volumes em {font-style:normal;color:var(--accent);font-size:1em;font-weight:570}
 #annotation .volumes a:is(:hover,:focus-visible) strong {color:var(--accent)}
 body.open #lines{mask-image:linear-gradient(to right,black,black 35%,#0003 65%,#0004)}
-@media (min-width:801px) and (min-height:521px) and (min-aspect-ratio:4/5) {
+@media (min-width:801px) and (min-height:521px) and (aspect-ratio > 4/5) {
   #detail:not(.big) {column-gap:1%;grid-template-columns:minmax(0,1.16fr) minmax(370px,1fr)}
   #detail:not(.big) #page {align-self:start;padding-top:clamp(4px,2svh,26px)}
   #panel {margin-left:min(2%,14px)}
@@ -4202,7 +4233,11 @@ body.open #lines{mask-image:linear-gradient(to right,black,black 35%,#0003 65%,#
   #detail.big #studio:has(.docked) #annotation {grid-area:3/1;max-height:none;max-width:465px;padding:14px 5px 25px;overflow:visible}
   #detail.big #studio:has(.docked) #annotation .noteBody {max-height:none;overflow:visible;padding:0 2px}
   #detail.big #studio:has(.docked) #annotation h3 {font-size:22px;margin-bottom:17px}
-  #detail.big #studio:has(.docked) #annotation .snapshot {width:100%;max-height:29svh;float:none;margin:0 auto 8px;object-fit:contain;object-position:left}
+  /* Match the sky behind transparent pixels to the frame itself. A full-width
+     image with only a height limit also paints sky in the empty side margins. */
+  #detail.big #studio:has(.docked) #annotation .snapshot {
+    width:min(100%, 29svh * 792 / 544);height:auto;float:none;margin:0 auto 8px
+  }
   #detail.big #studio:has(.docked) #annotation .item-album {margin-bottom:0}
   #detail.big #studio:has(.docked) #annotation .volumes {font-size:14px;gap:9px 4%}
   #detail.big #studio:has(.docked) #annotation .current .cover {width:min(22%,90px)}
@@ -4307,8 +4342,8 @@ body.open #lines{mask-image:linear-gradient(to right,black,black 35%,#0003 65%,#
 #annotation [data-account=github]>a:has(.calendarChart) {
   display:flex;flex-wrap:wrap;width:min(100%,360px);row-gap:12px
 }
-#annotation .calendarChart {flex:0 0 100%;min-width:0}
-#annotation .profileView .heat {gap:4px;margin-top:0}
+#annotation .calendarChart {flex:0 0 100%;min-width:0;color:var(--cream);font-weight:500}
+#annotation .profileView .heat {gap:4px;margin-top:.8em}
 #annotation .calendarDates {font-weight:500}
 #annotation [data-account=github]>a:is(:hover,:focus-visible) .calendarDates {color:var(--cream)}
 @media(max-width:520px){
@@ -4404,7 +4439,7 @@ body.open #lines{mask-image:linear-gradient(to right,black,black 35%,#0003 65%,#
   body:not(.open) #main {grid-template-rows:30px minmax(190px,1fr)}
   #home {
     grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr));
-    gap:5px 1%;height:max(192px,calc(100svh - var(--head) - var(--foot) - 31px));
+    gap:5px 1%;height:max(192px,calc(var(--safe-height) - var(--head) - var(--foot) - 31px));
     padding:0 0 5px;max-width:min(100%,960px)
   }
   #home .pick .model {width:auto;height:calc(100% - 25px);max-height:none}
@@ -4422,7 +4457,7 @@ body.open #lines{mask-image:linear-gradient(to right,black,black 35%,#0003 65%,#
   #detail:not(.big) {
     display:grid;grid-template-areas:"stage content";grid-template-columns:minmax(0,1fr) minmax(280px,51%);
     grid-template-rows:minmax(0,1fr);gap:2%;padding:6px 0;
-    height:max(250px,calc(100svh - var(--head)));align-self:start
+    height:max(250px,calc(var(--safe-height) - var(--head)));align-self:start
   }
   #detail:not(.big) #studio {width:100%;height:100%;aspect-ratio:auto;padding:0;border:0}
   #detail:not(.big) #studio.catalog #catalog {container-type:size;height:100%}
@@ -4446,12 +4481,12 @@ body.open #lines{mask-image:linear-gradient(to right,black,black 35%,#0003 65%,#
      expose the rest of the article while the gallery and menu stay in reach. */
   #detail:not(.big) {
     grid-template-rows:auto;height:auto;max-height:none;
-    min-height:calc(100svh - var(--mast-height,var(--head)) - var(--foot))
+    min-height:calc(100svh - var(--mast-height,var(--head)) - var(--bottom-inset) - var(--foot))
   }
   #detail:not(.big) #studio {
     position:sticky; align-self:start;
     top:calc(var(--mast-height,var(--head)) + 6px);
-    height:max(186px,calc(100svh - var(--mast-height,var(--head)) - var(--foot) - 12px))
+    height:max(186px,calc(100svh - var(--mast-height,var(--head)) - var(--bottom-inset) - var(--foot) - 12px))
   }
   #detail:not(.big) #page {
     height:auto;max-height:none;overflow:visible
@@ -4483,34 +4518,47 @@ body.open #lines{mask-image:linear-gradient(to right,black,black 35%,#0003 65%,#
   #panel .contact .socials {padding:3px 0}
   #detail.big #studio:has(.docked) #annotation {padding:3px 5px}
   #detail.big #studio:has(.docked) #annotation .noteBody {
-    max-height:max(108px,calc(100svh - 178px));padding:0 3px 3px;
+    max-height:max(108px,calc(var(--safe-height) - 178px));padding:0 3px 3px;
     overflow-y:auto;overscroll-behavior:auto
   }
   #detail.big #studio:has(.docked) #annotation .snapshot {
-    width:100%;max-height:clamp(61px,calc(100svh - 295px),162px);
-    margin:0 0 5px;object-fit:contain;object-position:left;float:none
+    --frame-limit:clamp(61px,calc(100svh - 295px),162px);
+    width:min(100%, var(--frame-limit) * 792 / 544);height:auto;max-height:var(--frame-limit);
+    margin:0 auto 5px;object-fit:contain;float:none
   }
-  #detail.big #studio:has(.docked) #annotation.item-place .snapshot {object-position:center}
-  /* Keep the whole handoff visible above the caption, even on a short phone. */
-  #detail.big #studio:has(.docked) #annotation .noteBody:has(.coffee) {
-    display:flex;flex-direction:column;max-height:calc(100svh - 164px)
+  /* Leave space for the actual caption. Use the remaining height for
+     the image, including the sky behind its transparent pixels. */
+  #detail.big #studio:has(.item-place.docked) {
+    grid-template-columns:minmax(0,1fr) clamp(38%,250px,46%)
   }
-  #detail.big #studio:has(.docked) #annotation .snapshot.coffee {
-    flex:0 1 auto;min-height:65px;max-height:none;object-position:center;background:none
+  #detail.big #studio:has(.docked) #annotation.item-place .noteBody {
+    display:flex;flex-direction:column;max-height:calc(var(--safe-height) - 164px)
+  }
+  #detail.big #studio:has(.docked) #annotation.item-place .snapshot {
+    flex:0 1 auto;width:auto;min-height:61px;max-width:100%;max-height:none;
+    align-self:center;aspect-ratio:792/544;object-position:center
   }
   #detail.big #studio:has(.docked) #annotation p {font-size:13px;line-height:1.36;margin:0}
   #detail.big #studio:has(.docked) #annotation h3 {font-size:17px;margin-bottom:8px}
   #detail.big #studio:has(.docked) #annotation .volumes .current .cover {width:22%}
 }
 @media (min-width:720px) and (max-width:800px) and (min-height:521px) and (min-aspect-ratio:6/5) {
-  #detail:not(.big) {height:max(390px,calc(100svh - var(--head) - var(--foot)));padding:10px 0}
+  #detail:not(.big) {height:max(390px,calc(var(--safe-height) - var(--head) - var(--foot)));padding:10px 0}
+  /* About and Experience scroll with the document. Keep Explore and the
+     scene together beside the article, clear of the compact header. */
+  #detail:not(.big):has(.past,.daily) {height:auto;grid-template-rows:auto}
+  #detail:not(.big):has(.past,.daily) #studio {
+    position:sticky;align-self:start;
+    top:calc(var(--mast-height,var(--head)) + 10px);
+    height:calc(100svh - var(--mast-height,var(--head)) - var(--bottom-inset) - 20px)
+  }
   #panel .heading {padding:10px 0}
   #panel .copy {font-size:15px}
 }
 @media (min-width:720px) and (min-height:521px) and (max-height:680px) and (min-aspect-ratio:6/5) {
   #home {
     grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr));
-    max-width:100%;height:calc(100svh - var(--head) - var(--foot) - 48px);
+    max-width:100%;height:calc(var(--safe-height) - var(--head) - var(--foot) - 48px);
     gap:6px 1%;padding-bottom:8px
   }
   #home .pick .model {width:auto;height:calc(100% - 31px);max-height:none}
@@ -4535,8 +4583,8 @@ header {
   container:mast / inline-size;
   font-size:13px;
   height:auto;
-  min-height:var(--head);
-  padding-block:4px;
+  min-height:calc(var(--head) + var(--top-inset));
+  padding-block:calc(4px + var(--top-inset)) 4px;
 }
 #brand {flex:0 1 auto;min-width:0}
 #brand .signature {min-width:0;grid-template-columns:minmax(0,1fr)}
@@ -4568,7 +4616,7 @@ header {
  body:not(.open) #main {grid-template-rows:auto minmax(190px,1fr)}
 }
 #detail.big #studio:has(.docked) #annotation h3 {overflow-wrap:anywhere;hyphens:auto}
-@media(min-width:801px) and (min-height:521px) and (min-aspect-ratio:4/5),
+@media(min-width:801px) and (min-height:521px) and (aspect-ratio > 4/5),
       (min-width:550px) and (max-height:520px) {
   #detail.big #studio:has(.docked) #annotation {
     display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);
@@ -4596,6 +4644,7 @@ header {
   #detail.big #tools .controls i {display:none}
 }
 /* Programmatically focused heading at the start of a shared detail. */
+#noteTitle {scroll-margin-top:8px}
 #noteTitle:focus {outline:none}
 #annotation.item-books .noteBody {container:shelf / inline-size}
 @media (min-width:550px) and (max-height:520px) {
@@ -4605,6 +4654,10 @@ header {
   #annotation .volumes .current .cover {width:min(22%,14svh)}
   #annotation .volumes .current strong {font-size:1.15em}
   #annotation .volumes .shelfLabel {margin-top:0;padding-top:7px}
+}
+@container shelf (min-width:248px) {
+  #annotation .volumes {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #annotation .volumes .favorite a {flex-direction:column;align-items:flex-start}
 }
 @container shelf (width < 26ch) {
   #annotation .volumes {grid-template-columns:1fr}
@@ -4629,15 +4682,17 @@ header {
   #home {
     font-size:11px;
     min-height:max(360px,calc(25ch + 145px));
-    height:calc(100svh - var(--head) - var(--foot) - 44px)
+    height:calc(var(--safe-height) - var(--head) - var(--foot) - 44px)
   }
 }
 @media(max-width:549px) and (max-height:680px){
   #home {row-gap:5px;padding-bottom:8px}
   #home .pick .model {max-height:calc(100% - 40px)}
 }
-#scene .pin[data-peek].outside {opacity:0;pointer-events:none}
-#scene .pin[data-peek].outside span {visibility:hidden;pointer-events:none}
+#scene .pin.outside {opacity:0;pointer-events:none}
+#scene .pin[data-peek].outside span,
+#scene .pin[data-peek].compact span {visibility:hidden;pointer-events:none}
+#scene .pin[data-peek].compact::after {display:none}
 
 /* Carry the product category through from the list, including shared URLs. */
 #panel .caseProduct {margin-bottom:.85em}
@@ -4662,11 +4717,11 @@ header {
   }
 }
 
-/* Keep the existing section menu reachable from the end of a long phone page. */
-@media (max-width:800px) and (min-height:521px), (min-width:550px) and (max-height:520px) {
+/* Keep the menu reachable at the end of a long article in the stacked view. */
+@media (max-width:800px) and (min-height:521px), (max-aspect-ratio:4/5), (min-width:550px) and (max-height:520px) {
   html:has(body.open #detail:not(.big)) {
     scroll-padding-top:calc(var(--mast-height,var(--head)) + 8px);
-    scroll-padding-bottom:10px
+    scroll-padding-bottom:calc(10px + var(--bottom-inset) + var(--bar,0px))
   }
   .open:has(#detail:not(.big)) header {position:sticky;top:0}
   .open:has(#detail:not(.big)) header::before {
@@ -4755,7 +4810,7 @@ header {
 @media (max-height:520px) and (max-width:549px),
        (min-height:521px) and (max-width:719px),
        (min-height:521px) and (max-width:800px) and (aspect-ratio < 6/5),
-       (aspect-ratio < 4/5) {
+       (max-aspect-ratio:4/5) {
   #detail {--back-top:24px}
   #panel .heading:has(.sectionBack) {padding-top:14px}
   #detail .heading .sectionBack {align-self:flex-start}
@@ -4774,7 +4829,10 @@ header {
 }
 #wrap footer {gap:0 clamp(8px,2vw,24px);flex-wrap:wrap;height:auto;min-height:var(--foot)}
 .open #wrap footer {display:none}
-body.open {--foot:0px;--stage:max(540px,calc(100svh - var(--head)))}
+body.open {--foot:0px;--stage:max(540px,calc(var(--safe-height) - var(--head)))}
+@media(min-width:801px) and (min-height:521px) {
+  body.open:has(#detail.big) {--stage:calc(var(--safe-height) - var(--head))}
+}
 #direct {display:contents}
 #direct a {display:inline-flex;align-items:center;gap:7px;min-height:min(44px,var(--foot));color:inherit}
 #direct svg {width:17px;height:17px}
@@ -4903,11 +4961,11 @@ body.open {--foot:0px;--stage:max(540px,calc(100svh - var(--head)))}
 #panel .past .marks {gap:7px;margin:.65em 0 0}
 #panel .past .marks .logo {width:48px;height:31px;border-radius:5px}
 #panel .past .earlier,#panel .past .stationShift {margin:.85em 0 .4em;padding-top:.68em}
-@media(min-width:801px) and (min-height:521px) and (min-aspect-ratio:4/5){
+@media(min-width:801px) and (min-height:521px) and (aspect-ratio > 4/5){
   #detail:not(.big):has(.past,.daily) {
     height:auto;min-height:var(--stage);grid-template-rows:auto;padding-block:1.6svh;
   }
-  #detail:not(.big):has(.past,.daily) #studio {height:calc(100svh - var(--head) - 4svh);align-self:start;position:sticky;top:10px}
+  #detail:not(.big):has(.past,.daily) #studio {height:calc(var(--safe-height) - var(--head) - 4svh);align-self:start;position:sticky;top:10px}
   #detail:not(.big) #page:has(.past,.daily) {padding-block:0 12px;align-self:start}
   #panel:has(.past,.daily) .heading {margin-bottom:1.7svh;padding-block:1.5svh .85svh}
   #panel:has(.past) .picker {margin-bottom:.72em}
@@ -4957,9 +5015,15 @@ body.open {--foot:0px;--stage:max(540px,calc(100svh - var(--head)))}
 #annotation .volumes .favorite small {font-size:.82em}
 #annotation .volumes .favorite .bookTitle {gap:4px}
 @media(max-width:800px) and (min-height:521px), (max-width:549px), (max-aspect-ratio:4/5) {
-  #detail.big #studio:has(.item-books.docked) {grid-template-rows:clamp(154px,calc(64svh - 285px),338px) max-content auto}
-  #detail.big #studio:has(.item-insects.docked) {grid-template-rows:clamp(166px,34svh,388px) max-content auto}
-  #detail.big #studio:has(.item-books.docked) #scene {height:100%}
+  /* Reuse one camera height as people switch between desk objects. */
+  #detail.office.big #studio:has(.docked) {
+    grid-template-rows:clamp(154px,calc(var(--safe-height) * .64 - 285px),338px) max-content auto
+  }
+  #detail.office.big #studio:has(.docked) #scene {height:100%;min-height:0}
+  #detail.office.big #studio:has(.docked) #scene .loc {display:none}
+  #detail.office.big #studio:has(.docked) #scene .model {
+    width:min(var(--framing,146cqw),calc((100cqh - 2px)*1.45588))
+  }
   #detail.big #studio:has(.docked) #annotation.item-books .cover {width:min(94%,10.25svh)}
   #detail.big #studio:has(.docked) #annotation.item-books .current .cover {width:min(20%,10svh)}
   #detail.big #studio:has(.docked) #annotation.item-books {padding-block:12px 16px}
@@ -4973,11 +5037,7 @@ body.open {--foot:0px;--stage:max(540px,calc(100svh - var(--head)))}
   #detail.big #studio:has(.item-books.docked) #annotation .volumes .cover {width:min(95%,9.3svh)}
 }
 @media(max-width:549px) and (max-height:625px) {
-  /* Keep the same physical model size. The room name is already on the model's accessible label. */
-  #detail.big #studio:has(.item-books.docked) {grid-template-rows:clamp(114px,calc(100svh - 454px),158px) max-content auto}
-  #detail.big #studio:has(.item-books.docked) #scene {min-height:0}
-  #detail.big #studio:has(.item-books.docked) #scene .loc {display:none}
-  #detail.big #studio:has(.item-books.docked) #scene .model {width:min(var(--framing),calc((100cqh - 2px)*1.45588))}
+  #detail.office.big #studio:has(.docked) {grid-template-rows:clamp(132px,calc(var(--safe-height) - 454px),154px) max-content auto}
   #detail.big #studio:has(.item-books.docked) #annotation .volumes .current .cover {width:12.5%}
   #detail.big #studio:has(.item-books.docked) #annotation .volumes .favorite .cover {width:min(94%,8.1svh)}
   #detail.big #studio:has(.item-books.docked) #annotation .volumes {row-gap:5px}
@@ -4990,23 +5050,51 @@ body.open {--foot:0px;--stage:max(540px,calc(100svh - var(--head)))}
 @media(min-width:550px) and (max-height:520px) {
   #detail.big:has(:is(.item-books,.item-mate,.item-straps).docked),
   #detail.big #studio:has(:is(.item-books,.item-mate,.item-straps).docked) {
-    height:auto;min-height:calc(100svh - var(--head) - 16px);grid-template-rows:auto auto
+    height:auto;min-height:calc(var(--safe-height) - var(--head) - 16px);grid-template-rows:auto auto
   }
+  /* Let profile details use the height beside the camera buttons.
+     Keep the title in place as data arrives, with one scrolling page. */
+  #detail.office.big:has(.profileView),
+  #detail.office.big #studio:has(.profileView) {
+    height:auto;min-height:calc(var(--safe-height) - var(--head) - 32px)
+  }
+  #detail.office.big #studio:has(.profileView) {grid-template-columns:minmax(0,1fr) 43%}
+  #detail.office.big #studio:has(.docked) #annotation:has(.profileView) {height:auto}
+  #annotation .profileView .feature {font-size:clamp(17px,7.5cqi,23px)}
+  #annotation [data-account=github]>a:has(.calendarChart) {row-gap:5px}
+  #annotation .profileView :is(.heat,.calendarDates) {width:min(100%,max(152px,(var(--safe-height) - 275px)*2))}
+  #annotation .profileView .heat {margin-top:.4em;gap:3px}
+  #annotation .profileView .lastPush {padding-top:.5em;margin-top:.6em}
+  #annotation .profileView .playedGame {padding-block:.45em}
+  #annotation .profileView .steamIdentity {margin-bottom:10px}
+  #annotation .profileView .mainGame {margin-bottom:.8em}
   #detail.big #studio:has(:is(.item-mate,.item-straps,.item-album,.item-insects).docked) {
-    grid-template-columns:minmax(0,1fr) 49%;
-    grid-template-rows:calc(100svh - var(--head) - 80px) minmax(48px,auto)
+    grid-template-columns:minmax(0,1fr) 49%
   }
-  #detail.big #studio:has(:is(.item-mate,.item-straps,.item-album,.item-insects).docked) #annotation {
+  #detail.office.big #studio:has(.docked) {
+    grid-template-rows:calc(var(--safe-height) - var(--head) - 80px) minmax(48px,auto)
+  }
+  #detail.office.big #studio:has(.docked) #annotation {
     grid-row:1/-1;align-self:start;padding-bottom:12px;max-height:none;overflow:visible
   }
-  #detail.big #studio:has(:is(.item-mate,.item-straps,.item-album,.item-insects).docked) #tools {
+  #detail.office.big #studio:has(.docked) #tools {
     grid-column:1;align-self:start;position:relative;gap:0;display:flex;justify-content:center;flex-wrap:wrap
   }
-  #detail.big #studio:has(:is(.item-mate,.item-straps,.item-album,.item-insects).docked) #annotation .noteBody {overflow:visible;max-height:none}
+  #detail.office.big #studio:has(.docked) #annotation .noteBody {overflow:visible;max-height:none}
   #detail.big #studio:has(.item-mate.docked) .brew {grid-template-columns:clamp(56px,9vw,80px) 1fr;gap:9px}
   #detail.big #studio:has(.item-mate.docked) .brew+.brew {padding-top:.58em;margin-top:.58em}
-  #detail.big #studio:has(.item-books.docked) #scene {height:calc(100svh - var(--head) - 80px);align-self:start}
-  #detail.big #studio:has(.item-books.docked) #annotation .volumes .cover {width:18%}
+  #detail.big #studio:has(.item-books.docked) #scene {height:calc(var(--safe-height) - var(--head) - 80px);align-self:start}
+  #detail.big #studio:has(.item-books.docked) #annotation .volumes .cover {width:min(18%,13svh)}
+  @container shelf (min-width:248px) {
+    #detail.big #studio:has(.item-books.docked) #annotation .volumes .favorite .cover {width:min(95%,13svh)}
+  }
+}
+/* On a shallow display, the shelf can run past the fold independently
+   of the camera controls in the left column. */
+@media(min-width:801px) and (min-height:521px) and (max-height:650px) {
+  #detail.big #studio:has(.item-books.docked) {grid-template-rows:calc(var(--stage) - 80px) minmax(48px,auto)}
+  #detail.big #studio:has(.item-books.docked) #annotation {grid-row:1/-1;align-self:start}
+  #detail.big #studio:has(.item-books.docked) #tools {grid-column:1;align-self:start}
 }
 /* Keep the report, regression tests, fix and workflow with the case they document. */
 #panel .qaLinks {
@@ -5044,6 +5132,7 @@ body.open {--foot:0px;--stage:max(540px,calc(100svh - var(--head)))}
 #panel .actionlinks .caseContact {color:var(--type);gap:.4em}
 #panel .shopCase {display:inline;font-weight:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ffcc6c9c}
 #panel .shopCase:is(:hover,:focus-visible){color:var(--accent)}
+#panel p .roleLink {display:inline;white-space:nowrap}
 .enterScene small {display:block;margin-top:.15em;color:var(--muted);font-size:.92em;font-weight:500}
 @media(min-width:960px) and (min-height:640px){
   #home [data-index="3"] :is(.world,.outline) {scale:1.09;translate:0 2.8%}
@@ -5052,8 +5141,6 @@ body.open {--foot:0px;--stage:max(540px,calc(100svh - var(--head)))}
 }
 @media(max-width:549px){
   .open #nav #menu,#nav .language {min-width:44px;min-height:44px}
-  #detail.big #studio:has(.item-mate.docked) {grid-template-rows:clamp(230px,calc(100svh - 524px),344px) max-content auto}
-  #detail.big #studio:has(.item-straps.docked) {grid-template-rows:clamp(224px,calc(100svh - 486px),400px) max-content auto}
 }
 @media(min-width:550px) and (max-width:675px) and (max-height:520px){
   #detail.big #studio:has(:is(.item-mate,.item-straps,.item-album,.item-insects).docked) {grid-template-columns:minmax(0,1fr) 43%}
@@ -5167,6 +5254,13 @@ body.open {--foot:0px;--stage:max(540px,calc(100svh - var(--head)))}
   #panel .contact .contactProfiles {display:grid;grid-template-columns:100%}
   #panel .contact .contactProfiles a {flex-direction:row;min-height:42px;justify-content:start}
 }
+/* On short phones leave room for both the project return and Explore. */
+@media (max-width:549px) and (max-height:640px) {
+  #panel:has(.contact) .heading {margin-bottom:6px}
+  #panel .contact :is(.mail,.contactProfiles,.downloads) {padding-block:.26em}
+  #panel .contact .calling {padding-bottom:.55em}
+  #panel .contact .invitation {margin-bottom:.4em}
+}
 
 #annotation .shelfSwitcher {display:flex;align-items:center;gap:.7em}
 #annotation .shelfSwitcher button,#annotation .vendingActions button {display:inline-flex;align-items:center;gap:.38em;min-height:44px;padding:0 .8em;color:var(--muted);font-size:.96em;font-weight:650}
@@ -5175,6 +5269,9 @@ body.open {--foot:0px;--stage:max(540px,calc(100svh - var(--head)))}
 #annotation .shelfSwitcher button:hover,#annotation .vendingActions button:hover {background:var(--cream);color:var(--ink)}
 #annotation .noteBody .split {list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4em;margin:.9em 0 0;padding:0}
 #annotation .split li {display:grid;border-left:2px solid var(--accent);gap:.15em;padding-left:.46em;font-size:.94em;color:var(--cream)}
+@media(min-width:550px) and (max-width:675px) and (max-height:520px) {
+  #annotation .noteBody .split {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 #annotation .split li:nth-child(even){border-color:#78c5de}
 #annotation .split span {font-size:.85em;color:var(--muted)}
 #annotation .weekly p,#annotation .concerts p,#annotation .vending p {margin:0}
@@ -5237,13 +5334,188 @@ body.open {--foot:0px;--stage:max(540px,calc(100svh - var(--head)))}
     width:fit-content;
   }
   .shot.mobileCapture .photoScroll {
+    --capture-height:min(92svh, calc(var(--safe-height) - 2px));
     grid-area:1 / 1 / 3 / 2;
-    height:92svh;
+    height:var(--capture-height);
     max-height:none;
   }
-  .shot.mobileCapture:not(.magnified) .photoScroll img {max-height:92svh}
-  .shot.mobileCapture.magnified .photoScroll {width:min(390px,calc(96vw - 230px))}
+  .shot.mobileCapture:not(.magnified) .photoScroll img {max-height:var(--capture-height)}
+  .shot.mobileCapture.magnified .photoScroll {width:min(390px,calc(var(--dialog-width) - 230px))}
   .shot.mobileCapture.magnified .photoScroll img {width:100%}
   .shot.mobileCapture .caption {grid-area:1 / 2;align-self:end;padding:8px 14px;justify-content:center;text-align:center}
   .shot.mobileCapture .lighttools {grid-area:2 / 2;align-self:start;gap:10px}
+}
+
+/* On a phone the room can be a whole article below its title. */
+.quickExplore,.notePager {display:none}
+@media (max-width:549px),
+       (min-height:521px) and (max-width:719px),
+       (min-height:521px) and (max-width:800px) and (aspect-ratio < 6/5),
+       (max-aspect-ratio:4/5) {
+  #detail:not(.big) .heading .quickExplore {
+    display:flex;flex:none;min-height:46px;min-width:48px;margin-left:auto;
+    align-items:center;justify-content:center;flex-direction:column;gap:3px;
+    font-size:12px;line-height:1.1;font-weight:720;color:var(--accent)
+  }
+  .quickExplore svg {width:18px;height:18px}
+  #detail:not(.big) .heading a + .quickExplore {margin-left:0}
+  @container (width < 510px) {
+    #detail:not(.big) .heading:has(.quickExplore) {gap:1.6cqi}
+    #detail:not(.big) .heading:has(.quickExplore) h2 {font-size:min(8.9cqi,37px)}
+    #detail:not(.big) .heading:has(.quickExplore) .sectionBack {width:46px;padding:0 3px 0 0}
+    #detail:not(.big) .heading:has(.quickExplore) .sectionBack span {display:none}
+  }
+  @container (width < 350px) {
+    #detail:not(.big) .heading:has(a + .quickExplore) h2 {font-size:7.8cqi}
+  }
+}
+@media (max-width:800px) and (min-height:521px), (max-width:549px), (max-aspect-ratio:4/5) {
+  #detail.big #studio:has(.item-place.docked) {
+    grid-template-rows:clamp(174px,calc(var(--safe-height) * .44 - 72px),420px) max-content auto
+  }
+  #detail.office.big #studio:has(.docked) #annotation.item-album .snapshot {
+    width:min(100%,24svh * 792 / 544);max-height:none
+  }
+  #detail.big #studio:has(.docked) #annotation [data-act=fold] {width:44px;height:44px;top:6px}
+  #detail.big #studio:has(.docked) #annotation.item-place {padding-block:10px 6px}
+  #detail.big #studio:has(.docked) #annotation.item-place h3 {margin-bottom:13px}
+  #detail.big #studio:has(.docked) #annotation h3 {
+    font-size:clamp(17px,5vw,22px);
+    max-width:calc(100% - 138px);
+    margin-right:0
+  }
+  #detail.office.big #studio:has(.docked) #annotation h3 {max-width:calc(100% - 182px)}
+  #annotation .notePager {
+    position:absolute;right:45px;top:6px;display:flex;align-items:center;
+    font-size:12px;line-height:1;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums
+  }
+  .notePager button {display:grid;place-items:center;width:44px;height:44px;color:var(--accent)}
+  .notePager button:only-child {display:flex;width:78px;gap:9px}
+  .notePager button:only-child span {color:var(--muted)}
+  .notePager button[data-act=nextNote] span {order:-1}
+  .notePager button svg {width:20px;height:20px}
+  .notePager button:active {color:var(--cream)}
+}
+@media(max-width:380px) {
+  #detail.office.big #studio:has(.docked) #annotation h3 {max-width:calc(100% - 147px)}
+  #annotation.item-place .notePager span {display:block}
+  #annotation:not(.item-place) .notePager span {display:none}
+}
+
+/* A menu tap must not also select the project or pin underneath. */
+#switcher {display:contents}
+#phoneActions, #menu .placesIcon, #index img, .menuShade {display:none}
+#menu[aria-expanded=true] ~ .menuShade {
+  position:fixed;inset:0;display:block;touch-action:none;z-index:1
+}
+#menu[aria-expanded=true] {position:relative;z-index:3}
+#nav #index {z-index:3;overscroll-behavior:contain}
+
+#nav #phoneActions :is(.returnTag,.back) {
+  position:relative;isolation:isolate;transform:rotate(-2deg);gap:6px;
+  padding:0 17px 0 10px;color:var(--ink);font-weight:900;letter-spacing:-.035em;
+  font-size:clamp(14px,4vw,17px)
+}
+#nav #phoneActions .back {white-space:normal;line-height:1;text-align:center;text-wrap:balance}
+#phoneActions .back::before {
+  content:"";position:absolute;z-index:-1;inset:clamp(0px,23px - 1.15em,4px) 0;background:var(--accent);
+  clip-path:polygon(6% 6%,100% 0,96% 34%,99% 27%,93% 94%,18% 96%,15% 100%,0 94%,4% 60%,1% 69%)
+}
+#phoneActions .back svg,#phoneActions .returnTag svg {width:23px}
+#phoneActions .back:active::before,#phoneActions .returnTag:active::after {background:var(--cream)}
+
+/* In landscape, use the space in the existing header so long notes
+   can scroll without taking Back and Sections with them. */
+@media (min-width:550px) and (width < 1130px) and (max-height:520px) {
+  .open header {padding-bottom:3px}
+  #phoneActions {display:contents}
+  #nav #phoneActions :is(.returnTag,.back) {
+    min-height:44px;padding:0 12px 0 7px;gap:4px;font-size:14px;max-width:24vw
+  }
+  .open #nav #menu, .open #nav .language {min-height:44px}
+  html:has(body.open #detail.big) {scroll-padding-top:calc(var(--mast-height,var(--head)) + 8px)}
+  .open:has(#detail.big) header {position:sticky;top:0;background:#101c30}
+}
+
+/* On portrait phones, put the same actions within reach at the bottom. */
+@media (max-width:719px) and (orientation:portrait) and (min-height:460px) {
+  :root {--bar:clamp(52px,7svh,60px)}
+  html:has(body.open #detail) {scroll-padding-bottom:calc(var(--bar) + var(--bottom-inset) + 8px)}
+  body.open {
+    --head:60px;
+    --safe-height:calc(100svh - var(--top-inset) - var(--bottom-inset) - var(--bar))
+  }
+  .open #wrap {padding-bottom:calc(var(--bar) + var(--bottom-inset))}
+  .open header {container-type:normal}
+  .open #switcher {
+    position:fixed;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;
+    gap:4px;padding:0 max(9px,var(--side-inset)) var(--bottom-inset);
+    height:calc(var(--bar) + var(--bottom-inset));background:#0b1527;
+    border-top:1px solid #34445a;color:var(--cream);font-weight:680
+  }
+  #phoneActions {display:contents}
+  #nav #phoneActions button, .open #nav #menu {
+    font-size:clamp(13px,3.65vw,16px);line-height:1.1;
+    min-height:46px;gap:7px;padding:0 6px
+  }
+  #phoneActions .quickExplore svg {width:18px;color:var(--accent)}
+  .open #nav #menu {flex:none}
+  .open #nav #menu span,.open #nav #menu svg {display:none}
+  .open #nav #menu::after {content:attr(data-label);font-size:inherit}
+  .open #nav #menu .placesIcon {display:block;color:var(--accent);width:21px}
+  .open #nav #menu[aria-expanded=true] svg {display:none}
+  .open #nav #menu[aria-expanded=true]::before {content:"×";width:21px;font-size:23px;text-align:center}
+  .open #nav .menuShade {
+    background:#0309139e
+  }
+  .open #nav #index:not([hidden]) {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    position:absolute;inset:auto 0 100%;width:auto;
+    background:#101d32;border:0;border-block:1px solid #3d506a;box-shadow:none;
+    max-height:calc(var(--safe-height) - 14px);overflow:auto;
+    padding:0 3vw 9px;gap:2px 4px
+  }
+  #nav #index button[data-go] {
+    display:flex;position:relative;isolation:isolate;justify-content:flex-start;
+    padding:0 4%;min-height:clamp(56px,8.4svh,83px);gap:4px;
+    color:var(--cream);font-size:clamp(13px,3.55vw,17px);letter-spacing:-.025em
+  }
+  #nav #index button[data-go="-1"] {
+    grid-column:1/-1;min-height:48px;padding:0 10px;margin-bottom:4px;
+    border-bottom:1px solid var(--rule);justify-content:space-between
+  }
+  #nav #index button[data-go]:not([data-go="-1"]) svg {display:none}
+  #nav #index button img {display:block;flex-shrink:1;min-width:0;width:35%;max-width:90px;aspect-ratio:792/544;object-fit:contain}
+  #nav #index button[aria-current] {color:var(--ink);background:none}
+  #nav #index button[aria-current]::before {
+    content:'';position:absolute;z-index:-1;inset:3% 0;background:var(--accent);
+    clip-path:polygon(4% 5%,100% 0,96% 95%,0 100%)
+  }
+  #nav #index button:focus-visible {outline-offset:-2px}
+  #nav #index button:not([aria-current]):active {background:#25364e}
+  #detail:not(.big) #panel > .heading h2 {font-size:clamp(28px,9.6vw,42px)}
+  #detail:not(.big) #panel > .heading {padding-top:10px}
+  #detail:not(.big) .enterScene strong {
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0
+  }
+  #detail.big #studio:has(.docked) #annotation.item-place .snapshot {
+    width:min(100%,var(--safe-height) * .29 * 792 / 544)
+  }
+}
+@media(max-width:399px) and (orientation:portrait) and (min-height:460px) {
+  #nav #phoneActions button,.open #nav #menu {gap:4px;padding-inline:2px}
+  #nav #phoneActions :is(.returnTag,.back) {padding:0 12px 0 6px;gap:4px}
+  /* On narrow screens allow larger labels to take space from the icons. */
+  .open #nav #menu .placesIcon,#phoneActions :is(.quickExplore,.returnTag) svg,
+  .open #nav #menu[aria-expanded=true]::before {
+    max-width:clamp(0px,100vw - 18em,21px);overflow:hidden
+  }
+  .open #nav #menu[aria-expanded=true]::before {font-size:inherit}
+  #nav #phoneActions .returnTag {min-width:0}
+  #phoneActions .returnTag svg {flex-shrink:1;min-width:0}
+  #nav #index button img {width:31%}
+}
+@media(max-width:719px) and (orientation:portrait) and (min-height:460px) and (prefers-reduced-motion:no-preference) {
+  .open #nav #index:not([hidden]) {animation:liftSections .18s cubic-bezier(.2,.8,.2,1)}
+  @keyframes liftSections {from {opacity:0;transform:translateY(16px)}}
 }

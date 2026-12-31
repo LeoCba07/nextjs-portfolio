@@ -1,0 +1,11 @@
+# Netlify serves these files directly, outside Next.js. Reuse camera frames
+# during a visit without caching the CVs or the scene scripts.
+[[headers]]
+  for = "/escenas/a/*.webp"
+  [headers.values]
+    Cache-Control = "public, max-age=600"
+
+[[headers]]
+  for = "/escenas/a/day/*"
+  [headers.values]
+    Cache-Control = "public, max-age=600"

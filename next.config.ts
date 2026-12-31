@@ -12,7 +12,16 @@ const headers = [
 ];
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: '/', headers }, { source: '/escenas/:path*', headers }];
+    return [
+      { source: '/', headers },
+      { source: '/escenas/:path*', headers },
+      // The scene images and fonts are reused on each visit, but filenames
+      // are stable across releases. Keep the browser cache short.
+      {
+        source: '/escenas/a/:file(.*\\.(?:webp|jpe?g|svg|png|woff2))',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=600' }],
+      },
+    ];
   },
   async redirects() {
     return ['/escenas', '/escenas/index.html', '/index.html'].map(source => ({
