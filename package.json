@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "export:phone-decks": "node scripts/export-phone-decks.mjs",
+    "check:portfolio": "node scripts/check-portfolio.mjs",
     "export:portfolio": "node scripts/export-portfolio.mjs"
   },
   "dependencies": {

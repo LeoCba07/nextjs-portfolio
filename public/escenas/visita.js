@@ -549,11 +549,12 @@ function workoutsDetail(){
     .replace(/<small>([^<]*min\/km)/, '<span class="track" aria-hidden="true">'+'<i></i>'.repeat(training.km)+'</span><small>$1')
 }
 function profileView(kind){
-  return '<div class="profileView" data-account="'+kind+'"><div class="activity"></div>'+
-    (kind==='steam'?link(profileLinks.steam, 'leocba · Steam'):link(links.github,ic('Github')+'LeoCba07'))+'</div>'
+  // Keep the profile under the visitor's finger when the response arrives.
+  const account=kind==='steam'?link(profileLinks.steam, 'leocba · Steam'):link(links.github,ic('Github')+'LeoCba07')
+  return '<div class="profileView" data-account="'+kind+'">'+account+'<div class="activity"></div></div>'
 }
 // Never interpolate a name from a remote profile as markup.
-function printProfile(box,kind,data) {
+function printProfile(box,kind,data,previous) {
   const el=(tag,txt,cls)=>{
     const node=document.createElement(tag)
     if(txt!=null)node.textContent=txt
@@ -572,12 +573,22 @@ function printProfile(box,kind,data) {
   }
   if(kind==='github') {
     const {days,contributions,commit,unavailable}=data
-    const label=date=>new Date(date+'T12:00Z').toLocaleDateString(t('es-AR','en-US'),{day:'numeric',month:'short',timeZone:'UTC'})
-    const profile=box.nextElementSibling
-    profile.querySelector('.calendarChart')?.remove()
-    profile.removeAttribute('aria-describedby')
-    if(days?.length){
-      fragment.append(el('strong',contributions.toLocaleString(t('es-AR','en-US'))+t(' contribuciones',' contributions'),'feature'),
+    const profile=box.previousElementSibling
+    const oldChart=profile.querySelector('.calendarChart')
+    // A commit can change without a change to the calendar. Avoid replacing
+    // ninety cells and restarting the reveal while the visitor reads it.
+    if(!days?.length){
+      oldChart?.remove()
+      profile.removeAttribute('aria-describedby')
+      if(unavailable==='calendar')
+        fragment.append(el('small',t('Contribuciones no disponibles','Contributions unavailable'),'overline'))
+    }else if(!oldChart || previous?.contributions!==contributions || JSON.stringify(previous?.days)!==JSON.stringify(days)){
+      const locale=t('es-AR','en-US')
+      const format=new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',timeZone:'UTC'})
+      const label=date=>format.format(new Date(date+'T12:00Z'))
+      const chart=el('span',null,'calendarChart')
+      chart.id='contributionDates'
+      chart.append(el('strong',contributions.toLocaleString(locale)+t(' contribuciones',' contributions'),'feature'),
         el('small',t('En los últimos 3 meses','In the last 3 months'),'overline'))
       const graph=el('span',null,'heat')
       graph.setAttribute('aria-hidden','true')
@@ -591,14 +602,10 @@ function printProfile(box,kind,data) {
       }
       const range=el('span',null,'calendarDates')
       range.append(el('span',label(days[0][0])),el('span',label(days.at(-1)[0])))
-      range.id='contributionDates'
-      profile.setAttribute('aria-describedby',range.id)
-      // Let the visitor open the profile from anywhere on the calendar.
-      const chart=el('span',null,'calendarChart')
       chart.append(graph,range)
-      profile.prepend(chart)
-    }else if(unavailable==='calendar'){
-      fragment.append(el('small',t('Contribuciones no disponibles','Contributions unavailable'),'overline'))
+      if(oldChart)oldChart.replaceWith(chart)
+      else profile.append(chart)
+      profile.setAttribute('aria-describedby',chart.id)
     }
     if(commit){
       const line=el('a',null,'lastPush')
@@ -649,11 +656,14 @@ function printProfile(box,kind,data) {
   box.replaceChildren(fragment)
   box.dataset.checked=data.checkedAt
 }
-function followProfile(box,kind,previous) {
+// Share each provider's current response within this page. Leaving a note
+// still stops its timers and request. Reopening never resets the clock.
+const profileCache=new Map()
+function followProfile(box,kind) {
   if(!/^https?:$/.test(location.protocol))return
-  let pending, lastContent, lastResponse, expires
+  let pending, lastContent, current, expires, refresh
   const ctl=new AbortController()
-  const fallback=box.nextElementSibling
+  const fallback=box.previousElementSibling
   const status=document.createElement('small')
   status.className='connectionNote'
   status.setAttribute('role','status')
@@ -662,7 +672,7 @@ function followProfile(box,kind,previous) {
   const lifetime=125000
   const revealLink=link=>{
     const tall=link.offsetHeight>box.closest('.noteBody').clientHeight-8
-    link.scrollIntoView({block:tall?'end':'nearest',inline:'nearest'})
+    link.scrollIntoView({block:tall?'start':'nearest',inline:'nearest'})
   }
   if(kind==='github'){
     fallback.setAttribute('aria-label','LeoCba07 · GitHub')
@@ -670,8 +680,8 @@ function followProfile(box,kind,previous) {
       if(fallback.matches(':focus-visible'))revealLink(fallback)
     },{signal:ctl.signal})
   }
-  // A delayed calendar can push the focused link below the viewport or
-  // outside a landscape note. Only follow an already visible keyboard focus.
+  // A calendar can move the commit below the fold. Only follow an
+  // already visible keyboard focus when the content changes.
   const keepFocus=()=>{
     const from=document.activeElement
     if(from!==fallback && !box.contains(from))return
@@ -685,12 +695,13 @@ function followProfile(box,kind,previous) {
       if(visible)revealLink(link)
     }
   }
-  const render=data=>{
+  const render=entry=>{
+    const {data}=entry
     const {checkedAt,...content}=data
     const stamp=JSON.stringify(content)
     if(stamp!==lastContent){
       const restore=keepFocus()
-      printProfile(box,kind,data)
+      printProfile(box,kind,data,current?.data)
       lastContent=stamp
       restore?.()
     } else {
@@ -699,75 +710,106 @@ function followProfile(box,kind,previous) {
       // successful images even when a CDN was temporarily unavailable.
       for(const image of box.querySelectorAll('img[hidden]')) if(image.complete)image.src=image.src
     }
-    lastResponse=data
+    current=entry
+    profileCache.set(kind,entry)
+    armExpiry()
   }
-  // A language change rebuilds the controls for this same open object.
-  // Carry over only a recent public response, never another visit or profile.
-  if(previous?.kind===kind && Date.now()-Date.parse(previous.data.checkedAt)<lifetime)
-    render(previous.data)
   const discard=(failed=false)=>{
     clearTimeout(expires)
     status.hidden=!failed
     if(failed)status.textContent=t('No se pudo actualizar el perfil.','Couldn’t refresh this profile.')
     const restore=keepFocus()
-    lastContent=lastResponse=undefined
+    profileCache.delete(kind)
+    lastContent=current=undefined
     box.replaceChildren()
     fallback.querySelector('.calendarChart')?.remove()
     fallback.removeAttribute('aria-describedby')
     delete box.dataset.checked
     restore?.()
   }
+  // A slow refresh must not extend the previous response's lifetime.
+  // Use the same deadline after changing languages and after tab suspension.
+  const armExpiry=()=>{
+    clearTimeout(expires)
+    if(!current)return
+    const remaining=current.deadline-Date.now()
+    if(remaining<=0)discard(!pending)
+    else expires=setTimeout(()=>discard(!pending),remaining)
+  }
+  const cached=profileCache.get(kind)
+  if(cached?.deadline>Date.now())render(cached)
+  else profileCache.delete(kind)
   const cancel=()=>{
+    clearTimeout(refresh)
     pending?.abort()
     pending=null
     box.removeAttribute('aria-busy')
   }
   const update=async()=>{
     if(document.hidden || pending || !box.isConnected)return
-    // Background timers can be suspended for hours. Check before showing
-    // a cached response, even when the next request never completes.
-    if(lastResponse && Date.now()-Date.parse(lastResponse.checkedAt)>=lifetime)discard()
+    clearTimeout(refresh)
     const request=pending=new AbortController()
     const timeout=setTimeout(()=>request.abort(),12000)
+    let delay=61000
     box.setAttribute('aria-busy','true')
+    armExpiry()
     try{
       const response=await fetch('/api/'+kind,{signal:request.signal,cache:'no-store'})
       if(!response.ok)throw Error()
       const data=await response.json()
       if(!box.isConnected || request!==pending)return
-      if(!(Date.now()-Date.parse(data.checkedAt)<lifetime))throw Error()
-      render(data)
-      clearTimeout(expires)
+      // The visitor's clock can be minutes ahead of the server. Calculate
+      // freshness in server time, then keep a local deadline for this tab.
+      const now=Date.now()
+      const server=Date.parse(response.headers.get('date'))
+      const age=Math.max(0,Number(response.headers.get('age'))||0)*1000
+      const observed=Number.isFinite(server) ? server+age : now
+      const checked=Date.parse(data.checkedAt)
+      let remaining=lifetime-Math.max(0,observed-checked)
+      // Different responses can come from different server caches. Don't
+      // roll activity back or extend its lifetime on a duplicate response.
+      if(current){
+        const prior=Date.parse(current.data.checkedAt)
+        if(checked<prior)throw Error()
+        if(checked===prior)remaining=Math.min(remaining,current.deadline-now)
+      }
+      if(!(remaining>0))throw Error()
+      // A cached response may be nearly a minute old already.
+      delay=Math.max(30000,Math.min(61000,remaining-12000))
+      render({data,deadline:now+remaining,refreshAt:now+delay})
       status.hidden=true
     }catch{
       if(request!==pending)return
-      clearTimeout(expires)
-      const checked=Date.parse(box.dataset.checked)
-      const remaining=lifetime-(Date.now()-checked)
-      if(remaining>0){
+      if(current && current.deadline>Date.now()){
+        const checked=Date.parse(current.data.checkedAt)
+        current.refreshAt=0
         const when=new Date(checked).toLocaleTimeString(t('es-AR','en-US'),{hour:'2-digit',minute:'2-digit'})
         status.hidden=false
         status.textContent=t('Sin actualizar desde las ','Last updated at ')+when
-        expires=setTimeout(()=>discard(true),remaining)
       } else discard(true)
     }finally{
       clearTimeout(timeout)
       if(request===pending){
         box.removeAttribute('aria-busy')
         pending=null
+        refresh=setTimeout(update,delay)
       }
     }
   }
-  const timer=setInterval(update,61000)
-  document.addEventListener('visibilitychange',()=>document.hidden?cancel():update(),{signal:ctl.signal})
-  window.addEventListener('pagehide',cancel,{signal:ctl.signal})
-  window.addEventListener('pageshow',e=>{if(e.persisted)update()},{signal:ctl.signal})
-  window.addEventListener('online',update,{signal:ctl.signal})
-  update()
-  return {
-    current:()=>lastResponse && {kind,data:lastResponse},
-    stop:()=>{cancel();clearInterval(timer);clearTimeout(expires);ctl.abort()}
+  const resume=()=>{
+    if(document.hidden || pending)return
+    clearTimeout(refresh)
+    const now=Date.now()
+    if(current && current.deadline>now && current.refreshAt>now)
+      refresh=setTimeout(update,current.refreshAt-now)
+    else update()
   }
+  document.addEventListener('visibilitychange',()=>document.hidden?cancel():resume(),{signal:ctl.signal})
+  window.addEventListener('pagehide',cancel,{signal:ctl.signal})
+  window.addEventListener('pageshow',e=>{if(e.persisted)resume()},{signal:ctl.signal})
+  window.addEventListener('online',update,{signal:ctl.signal})
+  resume()
+  return ()=>{cancel();clearTimeout(expires);ctl.abort()}
 }
 function drinks() {
   const row = (pack, text) => '<div class="brew">'+img(pack,'','brewIcon')+para(text)+'</div>'
@@ -849,7 +891,7 @@ noteBox.setAttribute('role', 'region')
 noteBox.setAttribute('aria-labelledby', 'noteTitle')
 noteBox.hidden = true
 let noteSource = null
-let liveProfile
+let stopProfile
 let breakTimer
 const leader = document.createElementNS('http://www.w3.org/2000/svg','svg')
 leader.id = 'sightline'
@@ -868,8 +910,9 @@ function slideModel(from, duration) {
   }
 }
 function foldNote(restore = false, interactive = false) {
-  liveProfile?.stop()
-  liveProfile = null
+  noteSwipe = null
+  stopProfile?.()
+  stopProfile = null
   clearTimeout(breakTimer)
   if (!noteSource) return
   const previous = noteSource
@@ -882,7 +925,11 @@ function foldNote(restore = false, interactive = false) {
   previous.setAttribute('aria-expanded', 'false')
   previous.removeAttribute('aria-controls')
   noteBox.hidden = true
+  const shot = noteBox.querySelector('img.snapshot')
   noteBox.replaceChildren()
+  // Removing an image alone can leave its multi-MB animation downloading.
+  // A language switch can reuse that request in the replacement note.
+  if (shot && !shot.complete) setTimeout(() => shot.removeAttribute('src'), 0)
   noteBox.remove()
   cancelAnimationFrame(trackingLine)
   for (const path of leader.children) for (const motion of path.getAnimations()) motion.cancel()
@@ -891,10 +938,15 @@ function foldNote(restore = false, interactive = false) {
   if (pin && interactive) {
     writeHash(exploreAddress(),true)
     updateLens()
-    positionPins()
+    // Expanding the desk can put the just-closed object beyond the
+    // zoomed viewport. Touch focus doesn't trigger :focus-visible.
+    positionPins(restore ? previous : null)
     slideModel(from,270)
   }
-  if (restore && previous.isConnected) previous.focus({ preventScroll: true })
+  if (restore && previous.isConnected) {
+    previous.focus({ preventScroll: true })
+    if (pin) keepReadingTarget(previous)
+  }
 }
 function placeNote() {
   if (!noteSource?.matches('.pin') || !noteBox.isConnected) return
@@ -963,7 +1015,64 @@ function drawDetail(from, pin) {
       duration:300,delay:delay+35+Math.min(i,5)*52,fill:'backwards',easing:ease
     })
 }
-function revealNote(source, key, title, body, previousProfile) {
+// A touch user can read the next detail without hunting for a second
+// small marker, including when the object is on the far side of the desk.
+function notePager(source) {
+  const pins = [...scene.querySelectorAll('.pin')]
+  const index = pins.indexOf(source)
+  if (index < 0 || pins.length < 2) return ''
+  const count = '<span>' + (index + 1) + ' / ' + pins.length + '</span>'
+  const arrow = (step, label = '') => {
+    const name = pins[(index + step + pins.length) % pins.length].getAttribute('aria-label')
+    return step < 0
+      ? btn('prevNote', 'ArrowLeft', t('Anterior', 'Previous') + ' · ' + name, label)
+      : btn('nextNote', 'ArrowRight', t('Siguiente', 'Next') + ' · ' + name, label)
+  }
+  // With only two stops the entire counter is one stable touch target.
+  const controls = pins.length === 2
+    ? arrow(index === 0 ? 1 : -1, count)
+    : arrow(-1) + count + arrow(1)
+  return '<div class="notePager">' + controls + '</div>'
+}
+function stepNote(by, control) {
+  const pins = [...scene.querySelectorAll('.pin')]
+  const index = pins.indexOf(noteSource)
+  if (index < 0 || pins.length < 2) return
+  const next = pins[(index + by + pins.length) % pins.length]
+  holdFrame()
+  if (next.hidden) frame(0)
+  restoreExploration({key:next.dataset.peek || next.dataset.object})
+  if (control) {
+    const pager = noteBox.querySelector('.notePager')
+    const target = pager.querySelector('[data-act="' + control + '"]') || pager.querySelector('button')
+    target.focus({preventScroll:true})
+  }
+  if (!nominal.matches) {
+    noteBox.querySelector('.noteBody').animate([
+      { opacity:.35, transform:'translateX('+by*18+'px)' }, { opacity:1, transform:'none' }
+    ],{duration:210,easing:'ease-out'})
+  }
+}
+let noteSwipe = null
+noteBox.addEventListener('touchstart', e => {
+  noteSwipe = null
+  // Linked covers fill most of the shelf. A tap follows the link, a
+  // horizontal swipe changes details. Leave the controls to their own taps.
+  if (e.touches.length !== 1 || !noteBox.classList.contains('docked') ||
+      e.target.closest('button,input,summary')) return
+  const {clientX:x, clientY:y} = e.touches[0]
+  if (x > 24 && x < innerWidth-24) noteSwipe = {x,y}
+}, {passive:true})
+noteBox.addEventListener('touchcancel', () => { noteSwipe = null }, {passive:true})
+noteBox.addEventListener('touchend', e => {
+  const start = noteSwipe
+  noteSwipe = null
+  if (!start || e.touches.length) return
+  const dx = e.changedTouches[0].clientX - start.x
+  const dy = e.changedTouches[0].clientY - start.y
+  if (Math.abs(dx) > Math.max(48, Math.abs(dy)*2)) stepNote(dx < 0 ? 1 : -1)
+}, {passive:true})
+function revealNote(source, key, title, body) {
   if (!sceneTransition && source.matches('.pin')) holdFrame()
   const from = !sceneTransition && !noteSource && source.matches('.pin') && lens.scale===1 ? scene.querySelector('.model').getBoundingClientRect() : null
   const same = source === noteSource
@@ -977,6 +1086,7 @@ function revealNote(source, key, title, body, previousProfile) {
   noteBox.removeAttribute('style')
   noteBox.innerHTML =
     '<h3 id="noteTitle" tabindex="-1">' + title + '</h3>' +
+    (pin ? notePager(source) : '') +
     btn('fold', 'X', t('Cerrar nota', 'Close note')) +
     '<div class="noteBody">' +
     body +
@@ -996,11 +1106,20 @@ function revealNote(source, key, title, body, previousProfile) {
     source.after(noteBox)
   }
   const account = noteBox.querySelector('[data-account]')
-  if(account) liveProfile=followProfile(account.querySelector('.activity'),account.dataset.account,previousProfile)
-  drawDetail(from,pin)
+  if(account) stopProfile=followProfile(account.querySelector('.activity'),account.dataset.account)
+  if (!sceneTransition) drawDetail(from,pin)
   if (pin && source.matches(':focus-visible'))
     noteBox.querySelector('[data-act=fold]').focus({ preventScroll: true })
   if (!pin) noteBox.scrollIntoView({block:'nearest'})
+  else requestAnimationFrame(() => {
+    // In a short, stacked layout the entire note may sit below the fold.
+    // Wait for the final camera layout, including on shared links.
+    if (noteSource !== source || !noteBox.isConnected) return
+    const title = noteBox.querySelector('h3')
+    const {top,bottom} = title.getBoundingClientRect()
+    if (bottom > innerHeight || top < $('header').getBoundingClientRect().bottom)
+      title.scrollIntoView({block:'start',inline:'nearest'})
+  })
   announce(title)
 }
 // When the motion preference changes, replace just the animated picture.
@@ -1009,10 +1128,27 @@ const stillShots = { tren:'paso', teppan:'mesa' }
 const detailFrame = key => nominal.matches ? (stillShots[key] || key) :
   A[key+'Motion'] ? key+'Motion' : key
 const seatDescription = () => t('Mi compu junto a la ventana', 'My laptop by the window')
-function pauseSnapshot() {
+// An interrupted animation can still show its matching static render.
+// Never retry a broken still or replace a different note after navigation.
+noteBox.addEventListener('error', event => {
+  const shot = event.target
+  if (!shot.matches?.('.snapshot')) return
+  const key = noteSource?.dataset.peek || noteSource?.dataset.object
+  const still = A[stillShots[key] || key]
+  shot.onload = null
+  if (!still || shot.getAttribute('src') === still) {
+    shot.remove()
+    return
+  }
+  shot.src = still
+  if (key === 'teppan') shot.alt = seatDescription()
+}, true)
+function syncSnapshotMotion() {
   const key = noteSource?.dataset.peek || noteSource?.dataset.object
   const shot = noteBox.querySelector('.snapshot')
   if (!shot || !key) return
+  // The train loops. Other moments play once when their note opens.
+  if (!nominal.matches && key !== 'tren') return
   clearTimeout(breakTimer)
   shot.onload = null
   shot.src = A[detailFrame(key)]
@@ -1021,7 +1157,7 @@ function pauseSnapshot() {
 function pinNote(source, key) {
   const place = closeUps[key] || places[active]
   const frame = detailFrame(key)
-  revealNote(source, 'place', tr(place.noteTitle), img(frame, '', key === 'cajan' ? 'snapshot coffee' : 'snapshot') + para(tr(place.memory)))
+  revealNote(source, 'place', tr(place.noteTitle), img(frame, '', 'snapshot') + para(tr(place.memory)))
   // Play the flame once, then hold on the laptop by the window.
   if (key !== 'teppan' || noteSource !== source) return
   const shot = noteBox.querySelector('.snapshot')
@@ -1051,10 +1187,10 @@ function pinNote(source, key) {
     }, 2150)
   }
 }
-function openObject(key, source, previousProfile) {
+function openObject(key, source) {
   const [title, content] = objectInfo(key, source.matches('.pin'))
   const photo = key === 'album' ? img(detailFrame(key), 'American Idiot · Green Day', 'snapshot') : ''
-  revealNote(source, key, title, photo + content, previousProfile)
+  revealNote(source, key, title, photo + content)
 }
 function animateCut() {
   if (nominal.matches) return
@@ -1071,10 +1207,7 @@ function animateCut() {
 function carryNote() {
   if (noteSource?.dataset.peek) return { key: noteSource.dataset.peek }
   if (!noteSource?.dataset.object || active !== 4) return null
-  return {
-    key: noteSource.dataset.object,
-    profile: liveProfile?.current(),
-  }
+  return {key:noteSource.dataset.object}
 }
 function restoreNote(state) {
   if (!state) return
@@ -1084,7 +1217,7 @@ function restoreNote(state) {
   )
   if (!target || (target.hidden && !sceneTransition)) return
   if (target.dataset.peek) pinNote(target,state.key)
-  else openObject(state.key, target, state.profile)
+  else openObject(state.key, target)
 }
 
 // In the expanded scene the drag gesture moves a magnified view.
@@ -1119,8 +1252,10 @@ function updateLens() {
   const out = dial.querySelector('output'),
     label = +factor.toFixed(2) + '×'
   if (out.textContent !== label) out.textContent = label
-  dial.querySelector('[data-act=farther]').disabled = factor === 1
-  dial.querySelector('[data-act=nearer]').disabled = factor === lens.scales.at(-1)
+  // Keep keyboard focus on the zoom control at either limit.
+  // stepLens only acts when there is another scale in that direction.
+  dial.querySelector('[data-act=farther]').setAttribute('aria-disabled',String(factor === 1))
+  dial.querySelector('[data-act=nearer]').setAttribute('aria-disabled',String(factor === lens.scales.at(-1)))
 }
 function stepLens(by) {
   const next = by > 0 ? lens.scales.find(s => s > lens.scale) : lens.scales.findLast(s => s < lens.scale)
@@ -1406,15 +1541,52 @@ const t = (a, b) => (lang ? b : a),
   ic = (k) => SVG[k]
 const q = (k) => places[k].title[lang]
 const where = (k) => tr(places[k].place) + ' · ' + tr(places[k].city)
+// Use the sun over Oncativo, even when the visitor is in another time zone.
+// The whole local daylight interval falls on one UTC date here. Approximate
+// solar declination and equation of time at noon, including refraction.
+function officeLightAt(now) {
+  const date = new Date(now)
+  const midnight = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
+  const yearStart = Date.UTC(date.getUTCFullYear(), 0, 1)
+  const phase = 2 * Math.PI * (midnight - yearStart) / (Date.UTC(date.getUTCFullYear() + 1, 0, 1) - yearStart)
+  const {sin, cos, acos, PI} = Math
+  const rad = PI / 180, lat = -31.92 * rad, longitude = -63.68
+  const drift = 229.18 * (.000075 + .001868*cos(phase) - .032077*sin(phase)
+    - .014615*cos(2*phase) - .040849*sin(2*phase))
+  const decl = .006918 - .399912*cos(phase) + .070257*sin(phase)
+    - .006758*cos(2*phase) + .000907*sin(2*phase) - .002697*cos(3*phase) + .00148*sin(3*phase)
+  const noon = midnight + (720 - 4 * longitude - drift) * 60000
+  const halfDay = acos((sin(-.833*rad) - sin(lat)*sin(decl)) / (cos(lat)*cos(decl))) / rad * 240000
+  const sunrise = noon - halfDay, sunset = noon + halfDay
+  return { day: now >= sunrise && now < sunset,
+    next: now < sunrise ? sunrise : now < sunset ? sunset : midnight + 86400000 }
+}
+const officeIndex = places.findIndex(p => p.key === 'me1')
+let officeDay = officeLightAt(Date.now()).day, lightTimer
+for (const key of Object.keys(A)) {
+  if (/^me1(r\d+)?$/.test(key)) A['day-' + key] = A[key].replace('/a/', '/a/day/')
+  if (key.startsWith('product0')) A['thumb' + key] = A[key].replace('/product0', '/thumbproduct0')
+}
+MINI['day-me1'] = OFFICE_DAY_PREVIEW
 // Let tiny, complete versions of the actual renders stand in until the full
 // frame is decoded. A late request must never undo a rotation or a new scene.
 const warming = new Set()
+const previewsByKey = { ...MINI }
+// A browser can discard an image between preloading and displaying it.
+// Keep the inline version available even after the first successful visit.
+document.addEventListener('error', event => {
+  const pic = event.target
+  if (!pic.matches?.('img.world')) return
+  const key = Object.keys(previewsByKey).find(k => A[k] === pic.getAttribute('src'))
+  if (key) pic.src = MINI[key] = previewsByKey[key]
+}, true)
 function sceneSource(key) {
   const preview = MINI[key]
   if (!preview) return A[key]
   if (!warming.has(key)) {
     warming.add(key)
     const full = new Image()
+    if (active >= 0) full.fetchPriority = 'high'
     full.src = A[key]
     full.decode().then(() => {
       delete MINI[key]
@@ -1485,7 +1657,8 @@ const announce = (m) => {
 const mod = (n) => ((n % 48) + 48) % 48
 const frameKey = (p, relative = 0) => {
   const i = mod((p.angle || 0) + relative)
-  return p.key + (i ? 'r' + i : '')
+  const light = officeDay && p.key === 'me1' ? 'day-' : ''
+  return light + p.key + (i ? 'r' + i : '')
 }
 const coverKey = (p, turn = 0) => frameKey(p, (p.coverTurn||0) + turn)
 const art = places.map((p, k) => {
@@ -1534,6 +1707,21 @@ function sectionLinks(mobile) {
     '</span>' + (mobile ? ic('ChevronRight') : '') + '</button>'
   ).join('')
 }
+// Use the same embedded miniature as the home grid, never a full room
+// render just to open the phone menu.
+function fillSectionImages() {
+  for (const item of document.querySelectorAll('#index [data-go]:not([data-go="-1"])')) {
+    const src = previewsByKey[coverKey(places[Number(item.dataset.go)])]
+    if (!src) continue
+    const image = item.querySelector('img') || new Image()
+    if (!image.isConnected) {
+      image.alt = ''
+      image.draggable = false
+      item.prepend(image)
+    }
+    if (image.getAttribute('src') !== src) image.src = src
+  }
+}
 function markCurrent() {
   for(const item of document.querySelectorAll('#nav [data-go]')){
     if(+item.dataset.go === active) item.setAttribute('aria-current','page')
@@ -1541,7 +1729,11 @@ function markCurrent() {
   }
   document.body.classList.toggle('inProjects',active===1)
   detail.classList.toggle('office',active===4)
-  $('#menu span').textContent = active < 0 ? t('Secciones','Sections') : q(active)
+  const menu = $('#menu')
+  const sections = t('Secciones','Sections')
+  menu.dataset.label = sections
+  menu.setAttribute('aria-label',active < 0 ? sections : sections + ' · ' + q(active))
+  menu.querySelector('span').textContent = active < 0 ? sections : q(active)
 }
 const sceneInfo = $('#sceneInfo'), credit = $('#sceneCredit')
 let creditPinned = false
@@ -1581,14 +1773,15 @@ function header() {
     t('Cofundador de JLRT', 'JLRT co-founder') +
     '</span>'
   $('#nav').innerHTML =
-    '<button data-act="menu" id="menu" aria-label="' +
+    '<div id="switcher"><div id="phoneActions"></div><button data-act="menu" id="menu" aria-label="' +
     t('Secciones', 'Sections') +
     '" aria-expanded="false" aria-controls="index">' +
     ic('Menu') +
+    '<svg class="placesIcon" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M2 4h5v6H2zM9 4h5v6H9zM16 4h5v6h-5zM2 12h5v6H2zM9 12h5v6H9zM16 12h5v6h-5z"/></svg>' +
     '<span>' +
     t('Secciones', 'Sections') +
-    '</span></button><div id="index" hidden>' +
-    sectionLinks(true) + '</div><div id="sections">' + sectionLinks(false) + '</div>' +
+    '</span></button><div class="menuShade" aria-hidden="true"></div><div id="index" hidden>' +
+    sectionLinks(true) + '</div></div><div id="sections">' + sectionLinks(false) + '</div>' +
     '<span class="sep"></span><button class="language" data-act="lang" aria-label="' +
     t('View in English', 'Ver en español') +
     '"><b>ES</b><i>/</i><b>EN</b></button>'
@@ -1655,6 +1848,30 @@ const productKey = (i) => {
   const asset = galleryOrder[part]?.[i] ?? i
   return 'product' + part + (asset ? 'x' + asset : '') + (part === 0 && !lang ? 'es' : '')
 }
+// Each listener belongs to one slide, even if a later request finishes first.
+function previewShot(image, index = slide) {
+  const thumb = A['thumb' + productKey(index)]
+  if (!thumb || (image.complete && image.naturalWidth)) return
+  const preview = () => {
+    if (!image.isConnected || image.complete) return
+    // Firefox also paints the alt text over the preview during a slow load.
+    image.style.color = 'transparent'
+    image.style.backgroundImage = 'url("' + thumb + '")'
+  }
+  // Reuse the loaded filmstrip. Phone captures have no strip, so only
+  // request a small copy if the full-size download stalls or fails.
+  if (part === 0) setTimeout(preview, 300)
+  else preview()
+  function clearPreview() {
+    image.style.removeProperty('color')
+    image.style.removeProperty('background-image')
+  }
+  image.addEventListener('load', clearPreview, {once:true})
+  image.addEventListener('error', () => {
+    clearPreview()
+    if (image.isConnected) image.src = thumb
+  }, {once:true})
+}
 function gallery(animate = false) {
   const show = part !== -1
   studio.classList.toggle('catalog', show)
@@ -1665,8 +1882,7 @@ function gallery(animate = false) {
   }
   // Reserve a stable frame while replacing the shot or returning from the viewer.
   // Agile mixes 16:10 checkout screens and a 16:9 product search.
-  if (part === 0) catalog.style.removeProperty('--shot-ratio')
-  else catalog.style.setProperty('--shot-ratio', [null, '1280/650', '16/9', '16/10'][part])
+  catalog.style.setProperty('--shot-ratio', ['600/1333', '1280/650', '16/9', '16/10'][part])
   const photos = part === 0 ? [0, 1, 2] : [slide]
   const frameBar = part === 0 ? '' :
     '<span class="frameBar" aria-hidden="true"><b>' + String(slide + 1).padStart(2,'0') +
@@ -1711,6 +1927,7 @@ function gallery(animate = false) {
             '</button>',
         ).join('') +
         '</div>')
+  catalog.querySelectorAll('.screen img').forEach((image, i) => previewShot(image, part === 0 ? i : slide))
   if (animate && !nominal.matches) {
     let shots = catalog.querySelector('.shots')
     shots.animate(
@@ -1727,8 +1944,11 @@ function setSlide(i, focus) {
   saveGallery({ slide })
   if (letter.open) {
     resetMagnify()
-    letter.querySelector('img').src = A[productKey(slide)]
-    letter.querySelector('img').alt = caption(slide)
+    // Changing src on the previous element can leave the old pixels
+    // under the new caption until the next image finishes decoding.
+    const view = letter.querySelector('.photoScroll')
+    view.innerHTML = img(productKey(slide), caption(slide))
+    previewShot(view.querySelector('img'))
     letter.querySelector('.caption').textContent = caption(slide)
     letter.querySelector('.nums').textContent = slide + 1 + ' / ' + counts[part]
   } else {
@@ -1750,22 +1970,31 @@ function saveGallery(fields, push = false) {
 // Store the reading position on its own history entry. Exploring an item
 // and following a project link must not overwrite the original opener.
 function rememberReading(focus, item = null) {
-  saveGallery({ reading: { focus, item, y: window.scrollY, panel: page.scrollTop } })
+  const reading = { focus, item, y: window.scrollY, panel: page.scrollTop }
+  // The whole picture opens Explore. Keep the caption visible on return
+  // after translation or rotation only if it was in view before the tap.
+  if (focus === '.enterScene') {
+    const { top, bottom } = scene.querySelector(focus).getBoundingClientRect()
+    reading.captionVisible = top < innerHeight && bottom > 0
+  }
+  saveGallery({ reading })
 }
 function resumeReading() {
   const saved = history.state?.reading
   if (!saved || big || active < 0) return false
   const scope = saved.focus === '.enterScene' ? scene : panel
   // A phone can change to desktop navigation while another section is open.
-  const target = saved.focus === 'navigation'
+  let target = saved.focus === 'navigation'
     ? ($('#menu').offsetWidth ? $('#menu') : $('#sections [aria-current]'))
-    : scope.querySelector(saved.focus)
+    : saved.focus === '.quickExplore' ? quickExplore : scope.querySelector(saved.focus)
+  if (saved.focus === '.quickExplore' && !target?.getClientRects().length)
+    target = scene.querySelector('.enterScene')
   if (!target || !target.getClientRects().length) return false
   if (saved.item && !noteSource) restoreNote({key:saved.item})
   target.focus({ preventScroll: true })
   page.scrollTop = saved.panel
   window.scrollTo(0, saved.y)
-  if (saved.focus !== 'navigation' && (scope === panel || target.matches(':focus-visible')))
+  if (saved.focus !== 'navigation' && (scope === panel || saved.captionVisible || target.matches(':focus-visible')))
     target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   return true
 }
@@ -1792,12 +2021,13 @@ letter.addEventListener('cancel', e => {
 // A portrait article and a landscape article locate the same controls in
 // different places. Preserve the scroll unless focus actually went off screen.
 function keepReadingTarget(target) {
-  if (!target?.matches('#page a, #page button, #catalog button, .enterScene')) return
+  if (!target?.matches('#page a, #page button, #catalog button, .enterScene, #scene .pin')) return
   requestAnimationFrame(() => {
     if (document.activeElement !== target || letter.open || !target.isConnected) return
     const {top, bottom, height} = target.getBoundingClientRect()
     const head = document.querySelector('header').getBoundingClientRect().bottom
-    if (top < head || bottom > innerHeight) {
+    const limit = phoneBar() ? $('#switcher').getBoundingClientRect().top : innerHeight
+    if (top < head || bottom > limit) {
       // A full-height image may already fill its available space.
       if (height > innerHeight-head && top <= head && bottom >= innerHeight) return
       target.scrollIntoView({block:'nearest',inline:'nearest'})
@@ -1927,30 +2157,56 @@ const revealSkills = new IntersectionObserver(entries => {
 // One return target. Exploring changes its destination, not its anchor.
 const sectionBack = document.createElement('button')
 sectionBack.type = 'button'
+let projectBack, quickExplore
+const phoneBar = () => getComputedStyle($('#switcher')).position === 'fixed'
+// Only an overlaid Back button can collide with labels on the scene.
+const backBounds = () => sectionBack.parentElement === detail
+  ? sectionBack.getBoundingClientRect() : new DOMRect()
 function placeSectionBack() {
-  if (part >= 0 || active < 0) return sectionBack.remove()
+  if (active < 0) return
+  const actions = $('#phoneActions')
+  const dock = getComputedStyle(actions).display !== 'none' ? actions : null
+  const focused = document.activeElement
+  if (part >= 0) {
+    sectionBack.remove()
+    const dest = dock || panel.querySelector('.case')
+    if (projectBack.parentElement !== dest) dest.prepend(projectBack)
+    if (focused === projectBack) projectBack.focus({preventScroll:true})
+    return
+  }
+  const heading = panel.querySelector('.heading')
+  if (quickExplore) {
+    const parent = !big && dock && phoneBar() ? dock : heading
+    if (quickExplore.parentElement !== parent) parent.append(quickExplore)
+    if (focused === quickExplore && !big)
+      (quickExplore.offsetWidth ? quickExplore : scene.querySelector('.enterScene'))?.focus({preventScroll:true})
+  }
   const source = !big && contactOrigin()
   sectionBack.className = (big ? 'sceneBack' : 'sectionBack') + ' returnTag'
   sectionBack.dataset.act = big ? 'zoom' : 'overview'
   sectionBack.title = big ? sceneBackLabel() : source
     ? t('Volver a ', 'Back to ') + source.title : t('Volver a los seis lugares','Back to all six places')
   sectionBack.setAttribute('aria-label', sectionBack.title)
-  sectionBack.innerHTML = ic('Return') + '<span>' + (source ? sectionBack.title : t('Volver','Back')) + '</span>'
-  const dest = big || getComputedStyle(detail).display === 'grid' ? detail : panel.querySelector('.heading')
+  sectionBack.innerHTML = ic('Return') + '<span>' + (source && !dock ? sectionBack.title : t('Volver','Back')) + '</span>'
+  const dest = dock || (big || getComputedStyle(detail).display === 'grid' ? detail : heading)
   if (sectionBack.parentElement === dest) return
-  const focused = document.activeElement === sectionBack
   dest.prepend(sectionBack)
-  if (focused) sectionBack.focus({preventScroll:true})
+  if (focused === sectionBack) sectionBack.focus({preventScroll:true})
 }
 function read() {
   revealSkills.disconnect()
   if (active < 0) return
   const heading = part >= 0 ? '' :
     '<div class="heading"><h2 tabindex="-1">' + q(active) + '</h2>' +
-    (active===1 ? link(links.github,ic('Github')+'<span class="sr">GitHub</span>',false) : '') + '</div>'
+    (active===1 ? link(links.github,ic('Github')+'<span class="sr">GitHub</span>',false) : '') +
+    (active===4 ? '' : btn('zoom','Maximize2',t('Explorar','Explore') + ' · ' + where(active),
+      '<span>' + t('Explorar','Explore') + '</span>', 'class="quickExplore"')) + '</div>'
   panel.innerHTML = heading + '<div class="copy">' +
     ([profile, projectsPage, experience, education, null, contact][active]?.() || '') +
     '</div>'
+  $('#phoneActions').replaceChildren()
+  projectBack = panel.querySelector('.case .back')
+  quickExplore = panel.querySelector('.quickExplore')
   placeSectionBack()
   if (active === 2) career()
   dressPanel(panel)
@@ -2052,7 +2308,7 @@ function inSight(key, angle) {
     default: return true
   }
 }
-function positionPins() {
+function positionPins(reveal = noteSource) {
   if (active < 0 || part >= 0 || !big) return
   const model = scene.querySelector('.model')
   if (!model || !model.clientWidth) return
@@ -2072,7 +2328,26 @@ function positionPins() {
     return visible
   })
   if(!points.length)return
-  spacePins(points,w,h,points[0].el.offsetWidth/lens.scale).forEach(
+  const size = points[0].el.offsetWidth/lens.scale
+  spacePins(points,w,h,size)
+  if (lens.scale > 1) {
+    // Keep a visible marker clear of the fixed Back button while panning.
+    // Its thread still goes to the original anchor on the artwork.
+    const rect = model.getBoundingClientRect()
+    const bounds = scene.getBoundingClientRect()
+    const back = backBounds()
+    const right = (back.right + 6 - rect.left)/lens.scale + size/2
+    const lower = (back.bottom + 6 - rect.top)/lens.scale + size/2
+    for (const p of points) {
+      if (p.x >= right || p.y >= lower || rect.left+p.x*lens.scale < bounds.left ||
+          rect.top+p.y*lens.scale < bounds.top) continue
+      const free = (x,y) => points.every(other => p === other ||
+        Math.max(Math.abs(x-other.x),Math.abs(y-other.y)) >= size)
+      if ((right-p.x < lower-p.y || !free(p.x,lower)) && free(right,p.y)) p.x = right
+      else if (free(p.x,lower)) p.y = lower
+    }
+  }
+  points.forEach(
     ({ x, y, ax, ay, el }) => {
       // The button is inverse-scaled so it stays the same size. Its leader
       // must still reach the object in the magnified image.
@@ -2084,7 +2359,7 @@ function positionPins() {
     },
   )
   // The note changes the available area. Keep the selected object in view.
-  if (noteSource?.matches('.pin:not([hidden])')) keepPinVisible(noteSource)
+  if (reveal?.matches('.pin:not([hidden])')) keepPinVisible(reveal)
   else if (lens.scale > 1 && document.activeElement?.matches('.pin:focus-visible'))
     keepPinVisible(document.activeElement)
   fitLabel()
@@ -2098,29 +2373,35 @@ function fitOfficeLabel() {
     if (!label.offsetWidth) continue
     const rect = pin.getBoundingClientRect()
     const x = rect.left + rect.width / 2, half = label.offsetWidth / 2 + 6
-    const center = Math.max(bounds.left+half, Math.min(bounds.right-half, x))
-    label.style.translate = (center-x) + 'px'
-    const back = sectionBack.getBoundingClientRect()
+    let center = Math.max(bounds.left+half, Math.min(bounds.right-half, x))
+    const back = backBounds()
+    if (rect.top-label.offsetHeight < back.bottom+5 && center-half < back.right+8 &&
+        back.right+8+2*half <= bounds.right)
+      center = back.right+8+half
     const top = center-half < back.right+8 ? Math.max(bounds.top,back.bottom) : bounds.top
+    label.style.translate = (center-x) + 'px'
     label.classList.toggle('below', rect.top - label.offsetHeight < top + 5)
   }
 }
 function fitLabel() {
-  if (active === 4) return fitOfficeLabel()
-  const all = scene.querySelectorAll('.pin[data-peek]:not([hidden]) span')
+  const all = scene.querySelectorAll('.pin:not([hidden]) span')
   if (!all.length) return
   const bounds = scene.getBoundingClientRect()
   // A tag belongs to its diamond. A clipped target stays in the tab order
   // so focusing it pans the camera back, without a floating label at the edge.
   const labels = Array.from(all).filter(label => {
     const button = label.parentNode
-    const r = button.getBoundingClientRect()
-    const outside = lens.scale > 1 && (r.left < bounds.left || r.right > bounds.right ||
-      r.top < bounds.top || r.bottom > bounds.bottom)
+    let outside = false
+    if (lens.scale > 1) {
+      const r = button.getBoundingClientRect()
+      outside = r.left < bounds.left || r.right > bounds.right ||
+        r.top < bounds.top || r.bottom > bounds.bottom
+    }
     button.classList.toggle('outside', outside)
     return !outside
   })
   if (!labels.length) return
+  if (active === 4) return fitOfficeLabel()
   const place = places[active]
   const frame = mod((place.angle || 0) + shown)
   const model = scene.querySelector('.model').getBoundingClientRect()
@@ -2140,43 +2421,18 @@ function fitLabel() {
   // the desk and the map in Locus. Use the actual outline of this frame.
   // At some rotations a label lands in the top left, where Back lives.
   // Reserve only its actual footprint so other labels still hug the roof.
-  const back = sectionBack.getBoundingClientRect()
+  const back = backBounds()
   const behindBack = (left,top) => left < back.right + 9 && top < back.bottom + 9
   const aligned = tags.length === 2 && Math.abs(tags[1].x - tags[0].x) < 23
-  const canLead = tags.length === 2 && tags.every(({y,h}) =>
-    y-h/2 >= Math.max(bounds.top+4,back.bottom+9) && y+h/2 <= limit-4)
-  // Prefer the space beside the model when the caption would cover the roof.
-  // Bound the leads to its silhouette instead of stretching across the viewport.
   const leftEdge = model.left + edge.findIndex(v => v > 0) * model.width / edge.length
   const rightEdge = model.left + (edge.findLastIndex(v => v > 0)+1) * model.width / edge.length
   const needsRoom = lens.scale === 1 && tags.some(t => roof-bounds.top < t.h+14)
   const sideSpace = tags.every(({half},i) =>
     (i ? bounds.right-rightEdge : leftEdge-bounds.left) >= 2*half+24)
-  const split = canLead && (bounds.height < 310 || (needsRoom && sideSpace)) && bounds.width > 450 &&
-    tags.every(({x,half},i) => (i ? bounds.right-x : x-bounds.left) >= 2*half+28)
-  let column
-  if (canLead && aligned && lens.scale === 1 &&
-      Math.abs(tags[1].y-tags[0].y) >= (tags[0].h+tags[1].h)/2+9) {
-    const right = tags[0].x+tags[1].x > bounds.left+bounds.right
-    const start = right ? rightEdge+15 : leftEdge-15
-    if (tags.every(({half,x}) => (right ? bounds.right-start : start-bounds.left) >= 2*half+8 &&
-        (right ? start-x : x-start) >= 22)) column = {right,start}
-  }
-  tags.forEach(({label,x,half},i) => {
-    const pin=label.parentNode
-    if (!split && !column) {
-      pin.removeAttribute('data-side')
-      return
-    }
-    const room = (i ? bounds.right-x : x-bounds.left)-2*half-8
-    const reach = Math.max(20,(i ? rightEdge-x : x-leftEdge)+16)
-    const gap = column ? Math.abs(column.start-x) : Math.min(room,reach)
-    pin.dataset.side=(column?.right ?? i===1)?'right':'left'
-    pin.style.setProperty('--reach',gap+'px')
-    label.classList.remove('below')
-    label.style.translate='0 -50%'
-  })
-  if (column || split) return
+  const preferSides = bounds.height < 310 || (needsRoom && sideSpace)
+  const column = aligned && lens.scale === 1 &&
+    Math.abs(tags[1].y-tags[0].y) >= (tags[0].h+tags[1].h)/2+4
+  const widest = Math.max(...tags.map(t => 2*t.half))
   // Slide the two captions apart while each line still meets its own caption.
   if (tags.length === 2) {
     const [a, b] = tags
@@ -2205,7 +2461,39 @@ function fitLabel() {
     const stacked = aligned && tag.y === Math.max(...tags.map(t => t.y))
     const front = lens.scale === 1 && (stacked || tag.y > model.top + .64 * model.height)
       && limit - floor >= h + (stacked ? 8 : 14)
+    // Each marker can point in its own direction. Score the label and
+    // the line together so a long lead can't cross another control.
     const result = []
+    function add(cx, top, cost, placement) {
+      if (behindBack(cx-half,top)) return
+      const line = placement.side
+        ? {x:tag.x, y:tag.y, endX:cx + (placement.side==='right' ? -half : half), endY:tag.y}
+        : {x:tag.x, y:tag.y, endX:tag.x, endY:top+(placement.bottom ? 0 : h)}
+      const crosses = (x,y,w,height) =>
+        x+w > Math.min(line.x,line.endX) && x-w < Math.max(line.x,line.endX) &&
+        y+height > Math.min(line.y,line.endY) && y-height < Math.max(line.y,line.endY)
+      for (const other of tags) {
+        if (other === tag) continue
+        if (Math.abs(other.x-cx) < half+18 && Math.abs(other.y-top-h/2) < h/2+18) return
+        if (crosses(other.x,other.y,15,15)) cost += 500
+      }
+      result.push({cx,top,cost,crosses,...placement})
+    }
+    if (tag.y-h/2 >= bounds.top+3 && tag.y+h/2 <= limit-3) {
+      for (const right of [true,false]) {
+        const space = (right ? bounds.right-tag.x : tag.x-bounds.left)-8
+        const reach = (right ? rightEdge-tag.x : tag.x-leftEdge)+16
+        const room = space-2*half
+        if (room < 21) continue
+        const preferred = clamp(reach,21,column ? Math.max(21,space-widest) : room)
+        const outer = right === (column ? (tags[0].x+tags[1].x > bounds.left+bounds.right) : tag === tags[1])
+        const cost = (column || preferSides ? 0 : 90) + (outer ? 0 : 12)
+        for (const gap of new Set([preferred,21,room])) {
+          const cx = tag.x + (right ? 1 : -1)*(gap+half)
+          add(cx,tag.y-h/2,cost + (gap === preferred ? 0 : 10),{side:right?'right':'left',gap})
+        }
+      }
+    }
     for (const bottom of [false, true]) {
       const room = (bottom ? limit - below : above - ceiling) - h - 8
       if (room < 0) continue
@@ -2213,24 +2501,41 @@ function fitLabel() {
       const target = clamp(dist, 0, room)
       for (const lift of [target, 0, room, Math.min(room, target + h + 11)]) {
         const top = bottom ? below + lift : above - lift - h
-        const blocked = behindBack(center-half,top) || tags.some(t => t !== tag && Math.abs(t.x - center) < half + 16 &&
-          t.y > top - 16 && t.y < top + h + 16)
-        const cost = (blocked ? 1e5 : 0) + (bottom !== front ? 30 : 0) + Math.abs(target - lift)
-        result.push({top, lift, bottom, cost})
+        const cost = (bottom !== front ? 30 : 0) + Math.abs(target - lift) + (preferSides || column ? 25 : 0)
+        add(center,top,cost,{bottom,lift})
       }
     }
+    // In extreme crops a diamond alone is preferable to a label that
+    // would intercept a different button. Its accessible name remains.
+    result.push({hidden:true,cost:10000})
     return result
   })
-  let best = choices.map(list => list[0]), price = Infinity
+  let best, price = Infinity
   for (const a of choices[0]) for (const b of choices[1] || [null]) {
-    const overlap = b && tags[1].center - tags[0].center < tags[0].half + tags[1].half + 9 &&
-      a.top < b.top + tags[1].h + 9 && b.top < a.top + tags[0].h + 9
-    const value = a.cost + (b?.cost || 0) + (overlap ? 1e5 : 0)
+    let value = a.cost + (b?.cost || 0)
+    if (value >= price) continue
+    if (b && !a.hidden && !b.hidden) {
+      const [l,r] = tags
+      if (Math.abs(a.cx-b.cx) < l.half+r.half+7 &&
+          a.top < b.top+r.h+4 && b.top < a.top+l.h+4) continue
+      if (a.crosses(b.cx,b.top+r.h/2,r.half+2,r.h/2+2) ||
+          b.crosses(a.cx,a.top+l.h/2,l.half+2,l.h/2+2)) value += 500
+    }
     if (value < price) { price = value; best = [a, b] }
   }
   tags.forEach(({label, center, x}, i) => {
     const choice = best[i]
-    if (!choice) return
+    const pin = label.parentNode
+    pin.classList.toggle('compact', !!choice.hidden)
+    if (choice.hidden) return
+    if (choice.side) {
+      pin.dataset.side = choice.side
+      pin.style.setProperty('--reach',choice.gap+'px')
+      label.classList.remove('below')
+      label.style.translate = '0 -50%'
+      return
+    }
+    pin.removeAttribute('data-side')
     // With one label above and one below, the upper caption can stay
     // centered over its own lead even on a narrow phone.
     if (lens.scale === 1 && !choice.bottom && best.some(o => o?.bottom) &&
@@ -2251,15 +2556,25 @@ const observer = new ResizeObserver(() => {
 })
 // While an angle is decoding, keep only the newest drag target in the queue.
 let waitingForSlot = false
-function decodeFrame(j) {
+function decodeFrame(j, speculative = false) {
   const cache = loaded
   const cached = cache.get(j)
-  if (cached) return cached
-  if ([...cache.values()].filter((item) => !item.ready).length >= 3) return null
+  if (cached) {
+    if (!speculative) cached.speculative = false
+    return cached
+  }
+  const pending = [...cache.entries()].filter(([, item]) => !item.ready)
+  if (pending.length >= 3) {
+    if (speculative || gesture || entering) return null
+    // Give a deliberate turn the next slot, even if earlier requests hang.
+    const [key, stale] = pending.find(([, item]) => item.speculative) || pending[0]
+    cache.delete(key)
+    stale.pic.removeAttribute('src')
+  }
   const pic = new Image()
   pic.decoding = 'async'
   pic.src = A[frameKey(places[active], j)]
-  const request = { ready: false, pic }
+  const request = { ready: false, pic, speculative }
   request.done = pic
     .decode()
     .then(
@@ -2273,7 +2588,7 @@ function decodeFrame(j) {
       },
     )
     .finally(() => {
-      if (cache !== loaded) return
+      if (cache !== loaded || (cache.has(j) && cache.get(j) !== request)) return
       const current = mod(Math.round(offset))
       if (part >= 0 || (j !== shown && j !== current && j !== mod(current - 1) && j !== mod(current + 1)))
         cache.delete(j)
@@ -2285,14 +2600,17 @@ function decodeFrame(j) {
   cache.set(j, request)
   return request
 }
-// Only the two nearest neighbours are loaded on entry. Move a small window as the user turns.
+// Only warm neighbouring angles while the camera can move. During
+// the entrance we already know which way it will turn.
 function loadRing(j = 0) {
   if (active < 0 || part >= 0) return
+  if (!big && (!entering || !j)) return
   const keep = new Set([j, mod(j - 1), mod(j + 1), shown])
   for (const [index, item] of loaded) if (!keep.has(index) && item.ready) loaded.delete(index)
-  for (const side of [mod(j - 1), mod(j + 1)]) if (side || places[active].coverTurn) decodeFrame(side)
+  const next = entering ? [mod(j - Math.sign(places[active].coverTurn))] : [mod(j - 1), mod(j + 1)]
+  for (const side of next) if (side) decodeFrame(side, true)
 }
-function frame(f) {
+function frame(f, refresh = false) {
   if (active < 0 || part >= 0) return
   offset = f
   const j = mod(Math.round(f)),
@@ -2312,16 +2630,29 @@ function frame(f) {
       )
       return
     }
-    const src = sceneSource(frameKey(p, j))
-    if (current.getAttribute('src') !== src) current.src = src
+    if (req) {
+      // Show the decoded element itself. Assigning the URL again can
+      // trigger a second request on devices with a cold or disabled cache.
+      req.pic.className = 'world'
+      req.pic.alt = ''
+      req.pic.draggable = false
+      current.replaceWith(req.pic)
+    } else {
+      const src = sceneSource(frameKey(p, j))
+      if (current.getAttribute('src') !== src) {
+        if (loaded.get(shown)?.pic === current) loaded.delete(shown)
+        current.src = src
+      }
+    }
     shown = j
     if (!big) hintPins()
     positionPins()
     if (noteSource && big) placeNote()
     loadRing(j)
   }
-  // In Ginza the street is the cover. Even the final front view needs to load.
-  const needsDecode = j !== shown && (j !== 0 || !!p.coverTurn)
+  // Every resting angle has an inline preview. sceneSource upgrades
+  // it once the full frame is ready, without blocking the navigation.
+  const needsDecode = (refresh || j !== shown) && j !== 0
   const req = needsDecode ? decodeFrame(j) : null
   waitingForSlot = needsDecode && !req
   if (waitingForSlot) return
@@ -2344,6 +2675,11 @@ function holdFrame() {
     scene.classList.remove('moving')
     for (const el of [pin, scene]) if (el?.hasPointerCapture(id)) el.releasePointerCapture(id)
   }
+  // A tap can stop a turn while the same angle is changing light.
+  // Keep that decode alive without moving away from the touched object.
+  if (active === officeIndex && shown &&
+      scene.querySelector('.world')?.getAttribute('src') !== A[frameKey(places[active], shown)])
+    frame(shown, true)
 }
 function finishEntry() {
   if (!entering) return
@@ -2371,10 +2707,19 @@ function spin(steps, kind = 'step') {
   }
   const start = performance.now()
   const length = entry ? 612 : Math.min(335, 135 + Math.abs(to - from) * 31)
+  let requested
   function play(ts) {
     const f = Math.max(0, Math.min(1, (ts - start) / length))
     const progress = entry ? f*f*(3-2*f) : 1-(1-f)**2
-    frame(from + (to - from) * progress)
+    // On slow connections reserve bandwidth for the destination. Avoid
+    // re-laying out every marker multiple times for an identical angle.
+    const angle = from + (to - from) * progress
+    if (!entry || f === 1 || !warming.has(frameKey(places[active]))) {
+      if (Math.round(angle) !== requested) {
+        requested = Math.round(angle)
+        frame(angle)
+      } else if (Math.round(offset) === requested) offset = angle
+    }
     if (f < 1) rotator = requestAnimationFrame(play)
     else {
       entering = false
@@ -2443,7 +2788,8 @@ function hintPins(){
 // diamond into the full-size scene if it was directly selected.
 function tappedHint(e) {
   if (big || !e.detail || !e.target.closest('.enterScene')) return null
-  let result = null, radius = e.pointerType==='touch' ? 22 : 15
+  // Mobile WebKit can send a compatibility mouse click after a touch.
+  let result = null, radius = e.pointerType==='touch' || matchMedia('(pointer: coarse)').matches ? 24 : 15
   for (const mark of scene.querySelectorAll('.hints i')) {
     if (Number(getComputedStyle(mark).opacity)<.35) continue
     const r=mark.getBoundingClientRect()
@@ -2510,6 +2856,8 @@ function listen() {
   frame(offset)
 }
 function release(k) {
+  settling?.cancel()
+  settling = null
   const a = art[k],
     p = places[k]
   a.innerHTML =
@@ -2620,20 +2968,6 @@ function fly(rects, from, slow = false) {
     )
   }
 }
-// Reduced motion skips the entrance. Warm the interior from the home
-// screen so there's no street-to-lobby flash before the still view.
-const stills = new Map()
-function prepareStills() {
-  if (!nominal.matches) return
-  for (const p of places) {
-    if (!p.coverTurn || stills.has(p)) continue
-    const image = new Image()
-    image.fetchPriority = 'low'
-    image.src = A[frameKey(p)]
-    stills.set(p, image)
-    image.decode().catch(() => stills.delete(p))
-  }
-}
 function layout(k, proj, slow = false, init = false, job = 0, localeChanged = false, keepExploring = false, camera = null) {
   foldNote()
   resetLens()
@@ -2653,10 +2987,15 @@ function layout(k, proj, slow = false, init = false, job = 0, localeChanged = fa
     observer.disconnect()
     if (was >= 0) release(was)
     active = k
+    // Moving a hovered card into the detail view can skip pointerleave.
+    // Invalidate its pending preview before restoring the home camera.
+    if (was === -1 && k >= 0 && !init) previews.forEach(update => update())
     // The office is the Hobbies section itself. Other places have a reading view.
     big = k === 4 || (big && keepExploring && k >= 0 && proj < 0 && !job)
 
-    offset = camera?.angle ?? (init || (!coverTurn && stills.get(places[k])?.naturalWidth) ? 0 : (places[k]?.coverTurn || 0))
+    // Start on a guaranteed preview. Restore the saved view through
+    // frame() so an unavailable angle leaves a usable scene behind.
+    offset = coverTurn
     loaded = new Map()
     shown = mod(offset)
     detail.classList.toggle('big', big)
@@ -2675,7 +3014,7 @@ function layout(k, proj, slow = false, init = false, job = 0, localeChanged = fa
   detail.hidden = k < 0
   if (k < 0) {
     sectionBack.remove()
-    prepareStills()
+    $('#phoneActions').replaceChildren()
   }
   if (!same) {
     for (const [i, node] of art.entries()) {
@@ -2687,9 +3026,9 @@ function layout(k, proj, slow = false, init = false, job = 0, localeChanged = fa
       ;(k === -1 ? home : i === k ? scene : rail).appendChild(node)
     }
     if (k !== -1) {
+      if (coverTurn) sceneSource(frameKey(places[k]))
       listen()
       if (coverTurn) spin(-coverTurn,'entry')
-      else if (offset && !camera) frame(0)
     }
   }
   gallery(same)
@@ -2706,7 +3045,7 @@ function layout(k, proj, slow = false, init = false, job = 0, localeChanged = fa
         : wasList
           ? panel.querySelector('[data-project="' + oldPart + '"]')
           : part >= 0
-            ? panel.querySelector('.case .back')
+            ? projectBack
             : k === 2 && jobID
               ? panel.querySelector(jobID===1 ? '.founding' : '[data-job="2"]')
               : page.querySelector('h2')
@@ -2749,10 +3088,9 @@ function layout(k, proj, slow = false, init = false, job = 0, localeChanged = fa
     )
 }
 function updateTitle() {
-  const back = detail.querySelector('.sceneBack')
-  if (active === 4 && back) {
-    back.title = sceneBackLabel()
-    back.setAttribute('aria-label', back.title)
+  if (active === 4) {
+    sectionBack.title = sceneBackLabel()
+    sectionBack.setAttribute('aria-label', sectionBack.title)
   }
   const item = noteSource?.matches('.pin') ? noteBox.querySelector('h3').textContent : ''
   const section = active < 0 ? '' : part < 0 ? q(active) : projects[part].title
@@ -2783,7 +3121,7 @@ function rememberCamera() {
 function queueCamera() {
   clearTimeout(pendingCamera)
   pendingCamera = setTimeout(() => {
-    if (big && !gesture && location.hash === exploreAddress()) rememberCamera()
+    if (big && !gesture && shown === mod(Math.round(offset)) && location.hash === exploreAddress()) rememberCamera()
   }, 120)
 }
 function restoreExploration(selected, camera) {
@@ -2798,7 +3136,7 @@ function restoreExploration(selected, camera) {
     }
   } finally { sceneTransition = false }
 }
-function zoom(navigate = true, choice = null, initial = false, camera = null) {
+function zoom(navigate = true, choice = null, initial = false, camera = null, shortcut = false) {
   if (big && navigate) rememberCamera()
   if (active === 4) {
     if (noteSource) return foldNote(true,true)
@@ -2814,7 +3152,7 @@ function zoom(navigate = true, choice = null, initial = false, camera = null) {
   closeMenu()
   const previous = !big && navigate ? carryNote() : null
   if (!big && navigate) {
-    rememberReading('.enterScene', previous?.key)
+    rememberReading(shortcut ? '.quickExplore' : '.enterScene', previous?.key)
   }
   const selected = big ? null : choice ?? previous
   if (navigate) writeHash(big ? base : exploreAddress(selected?.key), big)
@@ -2846,8 +3184,8 @@ function zoom(navigate = true, choice = null, initial = false, camera = null) {
       k = active
     const n = scene.querySelector('.world')
     moves.push(
-      n.animate([{ transform: diff(before[k], after[k]) }, { transform: 'none' }], {
-        duration: 420,
+      n.animate([{ transform: shortcut ? 'translateY(16px) scale(.93)' : diff(before[k], after[k]) }, { transform: 'none' }], {
+        duration: shortcut ? 280 : 420,
         easing: 'cubic-bezier(.2,.8,.18,1)',
       }),
     )
@@ -2896,12 +3234,11 @@ function fromPagePath(hash) {
     .replace('/explore/', '/explorar/').replace(/\/explore$/, '/explorar')
 }
 function backInLanguage(target) {
-  const from = history.state?.from
-  if (from !== target) {
-    window.addEventListener('popstate', () => {
-      if (location.hash===from) writeHash(target,true)
-    }, {once:true})
-  }
+  // A previous entry can change in place (for example, switching
+  // experience tabs before going Forward). Honor the visible return label.
+  window.addEventListener('popstate', () => {
+    if (location.hash !== target) writeHash(target,true)
+  }, {once:true})
   history.back()
 }
 function projectReturn() {
@@ -2940,6 +3277,7 @@ function visit(id, project = -1, slow = false, keepExploring = false) {
   }
   const keep = big && keepExploring
   const url = address(id, project) + (keep && id !== 4 ? t('/explorar','/explore') : '')
+  if (active === id && id === 5 && !big && contactOrigin()) saveGallery({inquiry:null})
   if (location.hash !== url) {
     if (big) rememberCamera()
     // Section changes leave a reader at the article they actually saw,
@@ -2954,7 +3292,8 @@ function visit(id, project = -1, slow = false, keepExploring = false) {
 // Links shared from the previous portfolio used English fragments. Explicit
 // scene links keep their language even when the browser preference differs.
 function resolveEntry() {
-  const key = location.hash.slice(1)
+  const key = location.hash.slice(1).replace(/\/+$/, '')
+  if (key && key !== location.hash.slice(1)) writeHash('#' + key, true)
   const sections = {home:'inicio',about:'sobre-mi',experience:'experiencia',projects:'proyectos',education:'educacion',contact:'contacto'}
   const target = Object.hasOwn(sections,key) ? sections[key] :
     slugs.includes(key) ? 'proyectos/' + key : ''
@@ -2989,6 +3328,9 @@ function route(init = false) {
   if (!init && active === id && id >= 0 && job === jobID && previousLocale === lang &&
       part === -1 && slugs.indexOf(keys[1]) === -1 && big !== explore) {
     closeMenu()
+    // The hidden contact panel may have been built on an exploration
+    // entry without the referring project. Read the restored entry first.
+    if (id === 5 && !explore) read()
     zoom(false,selection,false,camera)
     return
   }
@@ -3004,7 +3346,8 @@ function route(init = false) {
     camera,
   )
   if (id === 4) {
-    if (selection && !inSight(selection.key,mod((places[4].angle || 0) + shown))) frame(0)
+    if (camera) frame(camera.angle)
+    else if (selection && !inSight(selection.key,mod((places[4].angle || 0) + shown))) frame(0)
     restoreExploration(selection, camera)
     if (returningToMachine) {
       const opener = noteBox.querySelector('.toMachine')
@@ -3015,14 +3358,37 @@ function route(init = false) {
     if (init && noteSource && document.activeElement === document.body)
       noteBox.querySelector('#noteTitle')?.focus({preventScroll:true})
   } else if (explore && part === -1 && !big) zoom(false,selection,init,camera)
-  if (!init) resumeReading()
+  if (!init && !resumeReading() && part >= 0) {
+    // Firefox can restore a previous gallery scroll one frame after the
+    // route changes. Keep keyboard focus clear of the sticky header.
+    const target = document.activeElement
+    requestAnimationFrame(() => keepReadingTarget(target))
+  }
   restorePreview()
 }
 function closeMenu() {
   $('#index').hidden = true
   $('#menu').setAttribute('aria-expanded', 'false')
 }
+// Keep the same part of a zoomed screenshot in view across orientation
+// changes. An axis that temporarily fits in full retains its last focus.
+let photoFocus
+function centerPhoto(view) {
+  const {clientWidth:w, clientHeight:h} = view
+  view.scrollTo(photoFocus.x * view.scrollWidth - w/2, photoFocus.y * view.scrollHeight - h/2)
+  Object.assign(photoFocus, {w, h, left:view.scrollLeft, top:view.scrollTop})
+}
+letter.addEventListener('scroll', e => {
+  const view = e.target, point = photoFocus
+  if (!point || !view.matches('.photoScroll') || view.clientWidth !== point.w || view.clientHeight !== point.h) return
+  const {scrollLeft:left, scrollTop:top} = view
+  if (left !== point.left && view.scrollWidth > point.w) point.x = (left + point.w/2) / view.scrollWidth
+  if (top !== point.top && view.scrollHeight > point.h) point.y = (top + point.h/2) / view.scrollHeight
+  point.left = left
+  point.top = top
+}, true)
 function resetMagnify() {
+  photoFocus = null
   const scroll = letter.querySelector('.photoScroll')
   letter.classList.remove('magnified')
   scroll.scrollLeft = scroll.scrollTop = 0
@@ -3045,8 +3411,8 @@ function magnify(point) {
   const [x,y] = point ?? (part === 0 ? [.5,0] :
     part === 3 && slide === 0 ? [.8,.64] :
     part === 3 && slide === 1 ? [.24,.15] : [.5,.5])
-  scroller.scrollLeft = x * scroller.scrollWidth - scroller.clientWidth / 2
-  scroller.scrollTop = y * scroller.scrollHeight - scroller.clientHeight / 2
+  photoFocus = {x,y}
+  centerPhoto(scroller)
 }
 // A tap zooms where it lands. Drags and swipes never toggle zoom.
 let pressPhoto
@@ -3057,7 +3423,8 @@ letter.addEventListener('click', e => {
       Math.hypot(e.clientX-start.x,e.clientY-start.y)>6 ||
       start.view.scrollLeft!==start.left || start.view.scrollTop!==start.top) return
   const pic = start.view.querySelector('img').getBoundingClientRect()
-  if (!pic.width || !pic.height) return
+  if (!pic.width || !pic.height || e.clientX < pic.left || e.clientX > pic.right ||
+      e.clientY < pic.top || e.clientY > pic.bottom) return
   magnify([(e.clientX-pic.left)/pic.width,(e.clientY-pic.top)/pic.height])
 })
 // Grab magnified screenshots with a mouse. Touch and keyboard panning stay native.
@@ -3092,8 +3459,10 @@ letter.addEventListener('touchend', e => {
     setSlide(slide + (dx < 0 ? 1 : -1))
 }, { passive: true })
 function showPhoto() {
+  photoFocus = null
   letter.setAttribute('aria-labelledby', 'letterTitle')
   letter.className = part === 0 ? 'shot mobileCapture' : 'shot'
+  letter.dataset.project = slugs[part]
   letter.innerHTML =
     btn('dismiss', 'X', t('Cerrar', 'Close')) +
     '<h2 id="letterTitle" class="sr">' +
@@ -3115,29 +3484,35 @@ function showPhoto() {
         btn('next', 'ArrowRight', t('Siguiente', 'Next')) +
         btn('magnify', 'ZoomIn', t('Acercar', 'Zoom in')) +
         '</div>'
+  previewShot(letter.querySelector('.photoScroll img'))
   presentPreview()
 }
 let copyRequest = 0, copyReset
 async function copyMail(button) {
   const request = ++copyRequest
   clearTimeout(copyReset)
+  announce('')
+  // The Contact panel can stay mounted behind Home or an expanded room
+  // while a browser clipboard prompt is still pending.
+  const current = () => request === copyRequest && button.getClientRects().length > 0
   const reset = () => {
     button.innerHTML = ic('Copy')
     button.classList.remove('yes')
   }
+  if (button.classList.contains('yes')) reset()
   try {
     await navigator.clipboard.writeText(links.email)
   } catch {
-    if (!button.isConnected || request !== copyRequest) return
-    reset()
+    if (!current()) return
     const range = new Range()
-    range.selectNodeContents(button.closest('.mail').querySelector('a'))
+    // Selecting the entire flex link also copies a line break in WebKit.
+    range.selectNodeContents(button.closest('.mail').querySelector('a span'))
     getSelection().removeAllRanges()
     getSelection().addRange(range)
     announce(t('Correo seleccionado', 'Email selected'))
     return
   }
-  if (!button.isConnected || request !== copyRequest) return
+  if (!current()) return
   button.innerHTML = ic('Check')
   button.classList.add('yes')
   announce(t('Correo copiado', 'Email copied'))
@@ -3176,6 +3551,11 @@ function toggleLang() {
   $('#nav .language').focus({ preventScroll: true })
 }
 document.addEventListener('click', (e) => {
+  if (e.target.closest('.menuShade')) {
+    closeMenu()
+    $('#menu').focus({preventScroll:true})
+    return
+  }
   const internal = e.target.closest('#panel a:is(.roleLink,.caseContact,.stationShift)')
   if (internal && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
     e.preventDefault()
@@ -3197,13 +3577,14 @@ document.addEventListener('click', (e) => {
     const r = letter.getBoundingClientRect()
     if (e.clientX < r.left || e.clientY < r.top || e.clientX > r.right || e.clientY > r.bottom) dismissPreview()
   }
-  if (!noteBox.contains(e.target) && !b && !e.target.closest('a,#scene')) foldNote(false,true)
+  if (!noteBox.contains(e.target) && !b && !e.target.closest('a,#scene,#switcher')) foldNote(false,true)
   if (!b) return
   let d = b.dataset
   if (d.object) return openObject(d.object, b)
   if (d.peek !== undefined) return pinNote(b, d.peek)
   if (d.act === 'overview') return returnToOverview()
   if (d.act === 'fold') return foldNote(true,true)
+  if (d.act === 'prevNote' || d.act === 'nextNote') return stepNote(d.act === 'nextNote' ? 1 : -1,d.act)
   if (d.shot !== undefined) {
     slide = +d.shot
     showPhoto()
@@ -3223,6 +3604,7 @@ document.addEventListener('click', (e) => {
   }
   switch (d.act) {
     case 'menu':
+      if ($('#index').hidden && phoneBar()) fillSectionImages()
       $('#index').hidden = !$('#index').hidden
       $('#menu').setAttribute('aria-expanded', String(!$('#index').hidden))
       break
@@ -3251,7 +3633,7 @@ document.addEventListener('click', (e) => {
       stepLens(-1)
       break
     case 'zoom':
-      zoom(true,tappedHint(e))
+      zoom(true,tappedHint(e),false,null,b.classList.contains('quickExplore'))
       break
   }
 })
@@ -3279,7 +3661,7 @@ document.addEventListener('keydown', (e) => {
   if (letter.open) return
   // A link inside the note can keep focus after a visit to another tab.
   // Keep section shortcuts, and leave ordinary arrows to the reader.
-  const changeSection = /^[1-6]$/.test(e.key) || (e.shiftKey && ['ArrowLeft','ArrowRight'].includes(e.key))
+  const changeSection = e.shiftKey && ['ArrowLeft','ArrowRight'].includes(e.key)
   if (noteBox.contains(e.target) && !e.target.matches('#noteTitle,[data-act="fold"]') &&
       !(changeSection && e.target.closest('a,button'))) return
   if (!$('#index').hidden) {
@@ -3319,7 +3701,7 @@ document.addEventListener('keydown', (e) => {
     else if (big) zoom()
     else if (active >= 0) returnToOverview()
   }
-  if (big && ['+', '-', '='].includes(e.key)) {
+  if (big && ['+', '-', '='].includes(e.key) && (e.target === document.body || e.target.closest('#scene,#tools'))) {
     stepLens(e.key === '-' ? -1 : 1)
     e.preventDefault()
     return
@@ -3335,13 +3717,15 @@ document.addEventListener('keydown', (e) => {
       if (part !== 0) setSlide(Number(e.target.closest('[data-slide]')?.dataset.slide ?? slide) + step)
       else {
         slide = (Number(e.target.closest('[data-shot]')?.dataset.shot ?? slide) + step + 3) % 3
-        catalog.querySelector('[data-shot="' + slide + '"]').focus({ preventScroll: true })
+        const shot = catalog.querySelector('[data-shot="' + slide + '"]')
+        shot.focus({ preventScroll: true })
+        keepReadingTarget(shot)
       }
     } else if (big) spin(step * 3)
     else return
     e.preventDefault()
   }
-  if (/^[1-6]$/.test(e.key) && !e.target.closest('dialog,input,select,textarea,[contenteditable]'))
+  if (/^[1-6]$/.test(e.key) && (e.target === document.body || e.target.closest('#home,#nav')))
     visit(+e.key - 1)
 })
 scene.addEventListener('wheel', wheelLens, { passive: false })
@@ -3358,10 +3742,19 @@ scene.addEventListener(
   true,
 )
 scene.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch' && !e.isPrimary && gesture) {
+    holdFrame()
+    // Hand a pinch to the browser, preserving the last visible frame
+    // even when the drag's history timer expired during a pause.
+    rememberCamera()
+    blockPinClick = true
+    return
+  }
   blockPinClick = false
   if (!big || !e.isPrimary || e.button !== 0 || !e.target.closest('.model')) return
   holdFrame()
   gesture = {
+    touch: e.pointerType === 'touch',
     x: e.clientX,
     y: e.clientY,
     t: performance.now(),
@@ -3384,22 +3777,30 @@ scene.addEventListener('pointermove', (e) => {
   let g = gesture,
     dx = e.clientX - g.start,
     now = performance.now()
-  if (!g.moved && Math.abs(dx) < 5 && (!g.pan || Math.abs(e.clientY - g.startY) < 5)) return
-  if (!g.moved && g.pin) {
+  if (!g.moved) {
+    const dy = Math.abs(e.clientY - g.startY)
+    // A thumb often rolls a little before lifting, especially over a pin.
+    const threshold = g.touch ? 10 : 5
+    if (Math.abs(dx) < threshold && (!g.pan || dy < threshold)) return
+    // A nearly vertical swipe scrolls the page. Wait for horizontal
+    // intent before closing a note or capturing a pin for rotation.
+    if (!g.pan && e.pointerType === 'touch' && Math.abs(dx) <= dy) return
+    // Rotation can move a marker under a finger that started on empty
+    // space. The synthetic click on release still belongs to the drag.
     blockPinClick = true
-    scene.setPointerCapture(e.pointerId)
+    if (g.pin) scene.setPointerCapture(e.pointerId)
+    foldNote(false,true)
+    g.moved = true
+    scene.classList.add('moving')
   }
-  if (!g.moved) foldNote(false,true)
-  g.moved = true
-  scene.classList.add('moving')
   if (g.pan) {
     lens.x = g.panX + dx
     lens.y = g.panY + e.clientY - g.startY
     updateLens()
-    fitLabel()
+    positionPins()
     return
   }
-  let unit = Math.max(7, scene.clientWidth / 51)
+  const unit = g.touch ? Math.max(11, scene.clientWidth / 32) : Math.max(7, scene.clientWidth / 51)
   frame(g.a - dx / unit)
   g.v = 0.42 * g.v + (0.58 * (g.x - e.clientX)) / Math.max(8, now - g.t) / unit
   g.x = e.clientX
@@ -3410,15 +3811,19 @@ function endDrag(e) {
   let g = gesture
   gesture = null
   scene.classList.remove('moving')
-  if (g.moved && g.pan) return queueCamera()
-  if (g.moved)
-    spin(
-      nominal.matches || e.type === 'pointercancel' || performance.now() - g.t > 80
-        ? 0
-        : Math.max(-7, Math.min(7, Math.round(g.v * 64))),
-      'glide',
-    )
-  else if (e.type === 'pointerup' && !g.pin) foldNote(false,true)
+  // A press with no movement can still stop a glide at a new angle.
+  if (!g.moved || g.pan) {
+    if (!g.moved && e.type === 'pointerup' && !g.pin) foldNote(false,true)
+    rememberCamera()
+    return
+  }
+  const glide = g.touch ? 3 : 7
+  spin(
+    nominal.matches || e.type === 'pointercancel' || performance.now() - g.t > 80
+      ? 0
+      : Math.max(-glide, Math.min(glide, Math.round(g.v * 64))),
+    'glide',
+  )
 }
 scene.addEventListener('pointerup', endDrag)
 scene.addEventListener('pointercancel', endDrag)
@@ -3441,7 +3846,7 @@ function keepPinVisible(pin) {
     bottom=Math.max(bottom,model.top+ay+height)
   }
   const dx = shift(left,right,bounds.left,bounds.right)
-  const back = sectionBack.getBoundingClientRect()
+  const back = backBounds()
   const ceiling = r.left+dx < back.right+6 ? Math.max(bounds.top,back.bottom) : bounds.top
   const dy = shift(top,bottom,ceiling,bounds.bottom)
   if (!dx && !dy) return
@@ -3463,8 +3868,13 @@ scene.addEventListener('pointerover', e => {
 })
 let focusedSection = null
 document.addEventListener('focusin', (e) => {
-  focusedSection = e.target.closest('#nav [data-go]')
+  focusedSection = e.target.closest('#menu,#nav [data-go]')
   if (!e.target.closest('#menu,#index')) closeMenu()
+})
+document.addEventListener('focusout', (e) => {
+  // A button hidden by the breakpoint may blur before ResizeObserver runs.
+  // Only carry that focus across, never one that the visitor already left.
+  if (e.target === focusedSection && e.target.offsetWidth) focusedSection = null
 })
 // Allow Tab and restored links to clear the real header height at large text sizes.
 new ResizeObserver(([entry]) => {
@@ -3475,7 +3885,7 @@ new ResizeObserver(([entry]) => {
 new ResizeObserver(() => {
   const menu = $('#menu')
   if (!menu || active < 0) return
-  if (!menu.offsetWidth && !$('#index').hidden) {
+  if (!menu.offsetWidth && (!$('#index').hidden || focusedSection === menu)) {
     const key = focusedSection?.dataset.go ?? active
     closeMenu()
     $('#sections [data-go="' + key + '"]')?.focus({ preventScroll: true })
@@ -3492,13 +3902,13 @@ panel.addEventListener(
   true,
 )
 nominal.addEventListener('change', () => {
+  syncSnapshotMotion()
   if (!nominal.matches) return
   stopMotion()
   previews.forEach(update => update())
   const stillAngle = entering ? 0 : turnTarget ?? shown
   holdFrame()
   for (const anim of document.getAnimations()) anim.cancel()
-  pauseSnapshot()
   if (active >= 0) frame(stillAngle)
 })
 window.addEventListener('hashchange', () => route())
@@ -3511,6 +3921,10 @@ window.addEventListener('resize', () => {
   if (!credit.hidden) showCredit(false)
   stopMotion()
   placeSectionBack()
+  if (!$('#index').hidden && phoneBar()) fillSectionImages()
+  if (letter.open && photoFocus) centerPhoto(letter.querySelector('.photoScroll'))
+  if (document.activeElement.matches('#index button'))
+    document.activeElement.scrollIntoView({ block:'nearest', inline:'nearest' })
   if (widthChanged && !big && !letter.open) keepReadingTarget(document.activeElement)
   // On portrait phones a note scrolls with the whole page. After rotation
   // its links live in a separate scroll area beside the model.
@@ -3571,7 +3985,7 @@ function arrive() {
   const center = slot.top + slot.height/2
   const shift = innerHeight/2 - center + (slot.top - title.top)*scale/2
   moves.push(
-    welcome.animate([
+    welcome.querySelector('path').animate([
       {opacity:0,easing:'ease-in-out'},
       {opacity:1,offset:welcomeIn/(written+welcomeOut)},
       {opacity:1,offset:written/(written+welcomeOut)},
@@ -3593,7 +4007,7 @@ function arrive() {
     const outline = document.createElement('span')
     outline.className = 'outline'
     outline.setAttribute('aria-hidden','true')
-    drawPlace(coverKey(places[i]), outline, revealAt + stagger*i)
+    drawPlace(coverKey(places[i]).replace(/^day-/, ''), outline, revealAt + stagger*i)
     image.before(outline)
     plans.push(outline)
     const timing = {delay:start+i*interval, duration, fill:'backwards', easing:'cubic-bezier(.35,.1,.45,.94)'}
@@ -3655,10 +4069,11 @@ function arrive() {
 // pointer while a place is drawing so it can respond when the fill ends.
 const previews = art.map((node,i) => {
   let desired = 0, requested = 0, revision = 0
-  function update() {
-    if (node.querySelector('.outline')) return
-    const turn = nominal.matches || active !== -1 ? 0 : desired
-    if (turn === requested) return
+  function update(refresh = false) {
+    if (!refresh && node.querySelector('.outline')) return
+    if (active !== -1) desired = 0
+    const turn = nominal.matches ? 0 : desired
+    if (!refresh && turn === requested) return
     requested = turn
     const ticket = ++revision
     if (active !== -1) return
@@ -3691,6 +4106,25 @@ const previews = art.map((node,i) => {
   })
   return update
 })
+// No polling. Only recheck at the next boundary or when a suspended tab
+// becomes visible. Swap the current angle without touching the lens or note.
+function syncOfficeLight() {
+  clearTimeout(lightTimer)
+  if (document.hidden) return
+  const now = Date.now()
+  const {day, next} = officeLightAt(now)
+  lightTimer = setTimeout(syncOfficeLight, Math.ceil(next - now) + 1)
+  if (day === officeDay) return
+  officeDay = day
+  if (active === -1) previews[officeIndex](true)
+  if (active === officeIndex) {
+    loaded = new Map()
+    frame(offset, true)
+  }
+}
+document.addEventListener('visibilitychange', syncOfficeLight)
+window.addEventListener('pageshow', syncOfficeLight)
+syncOfficeLight()
 contours()
 // Mark the first entry too, so the initial deep link keeps the selected language on Back.
 if (!history.state) saveGallery({})

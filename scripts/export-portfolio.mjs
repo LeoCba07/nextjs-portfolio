@@ -1,4 +1,5 @@
-import { mkdir, copyFile } from 'node:fs/promises'
+import { mkdir, copyFile, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import path from 'node:path'
 import puppeteer from 'puppeteer'
@@ -6,9 +7,21 @@ import puppeteer from 'puppeteer'
 const root = fileURLToPath(new URL('..', import.meta.url))
 const output = path.join(root, 'screenshots/linkedin')
 const images = path.join(root, 'public/images')
-const source = process.argv[2]
-if (!source) throw new Error('Pass the path to the built diorama directory containing index.html.')
-const url = pathToFileURL(path.resolve(source, 'index.html')).href
+const source = process.argv.slice(2).find(arg => !arg.startsWith('--'))
+// Render a file-only copy for artwork. Keep the production page, live
+// profile endpoints and deployment headers out of the export process.
+const scratch = source ? null : await mkdtemp(path.join(tmpdir(), 'portfolio-export-'))
+const url = pathToFileURL(path.resolve(source || scratch, 'index.html')).href
+const assetBase = source ? 'a/' : pathToFileURL(path.join(root, 'public/escenas/a') + path.sep).href
+async function prepareArtwork() {
+  const scenes = path.join(root, 'public/escenas')
+  const html = await readFile(path.join(root, 'src/portfolio/index.html'), 'utf8')
+  const data = await readFile(path.join(scenes, 'datos.js'), 'utf8')
+  const markup = html.replace('src="/escenas/datos.js"', 'src="datos.js"')
+    .replaceAll('/escenas/', pathToFileURL(scenes + path.sep).href)
+  await writeFile(path.join(scratch, 'index.html'), markup)
+  await writeFile(path.join(scratch, 'datos.js'), data.replaceAll('/escenas/a/', assetBase))
+}
 await mkdir(output, { recursive: true })
 const browser = await puppeteer.launch({ headless: true })
 const routes = [
@@ -99,16 +112,16 @@ async function projectGallery() {
     document.body.replaceChildren(document.querySelector('.paper'), frame)
   })
   for (const [file, ...data] of items) {
-    await page.evaluate(([name, caption, icon, ...screens]) => {
-      document.querySelector('.mast img').src = 'a/logo' + icon + '.webp'
+    await page.evaluate(([name, caption, icon, ...screens], base) => {
+      document.querySelector('.mast img').src = base + 'logo' + icon + '.webp'
       document.querySelector('.mast strong').textContent = name
       document.querySelector('.mast span').textContent = caption
       document.querySelector('.prints').replaceChildren(...screens.map(source => {
         const image = new Image()
-        image.src = 'a/' + source
+        image.src = base + source
         return image
       }))
-    }, data)
+    }, data, assetBase)
     await ready(page)
     await page.screenshot({ path: path.join(gallery, file + '.png') })
   }
@@ -116,6 +129,7 @@ async function projectGallery() {
 }
 
 try {
+  if (scratch) await prepareArtwork()
   await artwork(false)
   await artwork(true)
   if (!process.argv.includes('--art-only')) {
@@ -125,10 +139,11 @@ try {
       const file = path.join(output, name + '.png')
       console.log(name, await page.title())
       await page.screenshot({ path: file })
-      if (i < 3) await copyFile(file, path.join(images, 'projects', 'portfolio-' + (i + 1) + '.png'))
+      await copyFile(file, path.join(images, 'projects', 'portfolio-' + (i + 1) + '.png'))
       await page.close()
     }
   }
 } finally {
   await browser.close()
+  if (scratch) await rm(scratch, { recursive: true, force: true })
 }
