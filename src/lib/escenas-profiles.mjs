@@ -27,7 +27,8 @@ export function calendar(html) {
 // Anonymous access means that only information public to a visitor is available.
 let commitCache
 async function publicCommit(){
-  if(commitCache?.until>Date.now())return commitCache.data
+  // Avoid stamping an almost-expired commit as fresh for another full cache cycle.
+  if(commitCache?.until>Date.now()+ttl)return commitCache.data
   const signal=AbortSignal.timeout(6500)
   const json=async path=>{
     const response=await fetch('https://api.github.com/'+path,{signal,headers:{'User-Agent':'LeandroTrabuccoPortfolio/1.0','Accept':'application/vnd.github+json'}})
@@ -39,11 +40,15 @@ async function publicCommit(){
   if(result.incomplete_results || !Array.isArray(result.items))throw Error('Incomplete search')
   if(!latest)return
   if(!repo || latest.repository.private!==false || !/^[\w.-]+\/[\w.-]+$/.test(repo)|| !/^[a-f0-9]{40}$/.test(latest.sha))throw Error('Unverified commit')
+  if(commitCache?.sha===latest.sha && commitCache.data.repo===repo){
+    commitCache.until=Date.now()+150000
+    return commitCache.data
+  }
   const entry=await json('repos/'+repo+'/commits/'+latest.sha)
   if(entry.author?.login?.toLowerCase()!=='leocba07'||entry.sha!==latest.sha||
      !Number.isInteger(entry.stats?.additions)||!Number.isInteger(entry.stats?.deletions))throw Error('Incomplete commit')
   const data={title:entry.commit.message.split(/\r?\n/,1)[0].slice(0,200),url:'https://github.com/'+repo+'/commit/'+entry.sha,repo,additions:entry.stats.additions,deletions:entry.stats.deletions}
-  commitCache={data,until:Date.now()+150000}
+  commitCache={data,sha:latest.sha,until:Date.now()+150000}
   return data
 }
 const clean = s => s?.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').trim().slice(0,100)
@@ -89,7 +94,7 @@ export async function getProfile(kind) {
       else if(latest.value)data.commit=latest.value
     }
     const value={...data,checkedAt:new Date().toISOString()}
-    cache.set(kind,{value,until:Date.now()+ttl})
+    cache.set(kind,{value,until:Date.now()+(data.unavailable?30000:ttl)})
     return value
   }
   const pending=run().finally(()=>inFlight.delete(kind))

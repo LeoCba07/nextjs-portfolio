@@ -127,6 +127,8 @@ function plainPage(page, lang) {
     <nav>${links(sections)} · <a href="${page.paths[1-lang]}">${lang ? 'Español' : 'English'}</a></nav>
     ${project ? '<h2>' + (lang ? 'My role' : 'Mi aporte') + '</h2>' + paragraph(project.contribution[lang]) : ''}
     ${paragraphs.map(paragraph).join('')}
+    ${project ? '<p><a href="' + escapeHTML(project.site) + '">' + (lang ? 'Visit ' : 'Visitar ') + escapeHTML(project.title) + '</a>' +
+      (project.extra ? ' · <a href="' + escapeHTML(project.extra[1]) + '">' + escapeHTML(project.extra[0]) + '</a>' : '') + '</p>' : ''}
     ${story ? '<details><summary>' + escapeHTML(story.title[lang]) + '</summary>' +
       story.body[lang].map(paragraph).join('') +
       (story.steps || []).map(step => '<a href="' + project.repo + '/' + step[0] + '">' + step[lang+1] + '</a>').join(' · ') +

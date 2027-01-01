@@ -1,5 +1,7 @@
 'use strict';
 (()=>{
+// Keep the complete text version if the separate scene data failed to load.
+if (typeof A === 'undefined' || typeof MINI === 'undefined' || typeof OUTLINES === 'undefined') return
 const greetings = ["<svg viewBox=\"0 1 46 10\" class=\"welcome\" aria-hidden=\"true\"><path d=\"M0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM0 7h1v1h-1zM4 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM6 2h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM6 7h1v1h-1zM6 8h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM8 7h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM13 5h1v1h-1zM16 5h1v1h-1zM13 6h1v1h-1zM16 6h1v1h-1zM13 7h1v1h-1zM16 7h1v1h-1zM13 8h1v1h-1zM16 8h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM18 5h1v1h-1zM22 5h1v1h-1zM19 6h1v1h-1zM21 6h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM20 8h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM24 5h1v1h-1zM27 5h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM24 7h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM29 5h1v1h-1zM32 5h1v1h-1zM29 6h1v1h-1zM32 6h1v1h-1zM29 7h1v1h-1zM32 7h1v1h-1zM29 8h1v1h-1zM32 8h1v1h-1zM34 2h1v1h-1zM34 4h1v1h-1zM34 5h1v1h-1zM34 6h1v1h-1zM34 7h1v1h-1zM34 8h1v1h-1zM39 2h1v1h-1zM39 3h1v1h-1zM37 4h1v1h-1zM38 4h1v1h-1zM39 4h1v1h-1zM36 5h1v1h-1zM39 5h1v1h-1zM36 6h1v1h-1zM39 6h1v1h-1zM36 7h1v1h-1zM39 7h1v1h-1zM37 8h1v1h-1zM38 8h1v1h-1zM39 8h1v1h-1zM42 4h1v1h-1zM43 4h1v1h-1zM41 5h1v1h-1zM44 5h1v1h-1zM41 6h1v1h-1zM44 6h1v1h-1zM41 7h1v1h-1zM44 7h1v1h-1zM42 8h1v1h-1zM43 8h1v1h-1z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\".18\"/></svg>","<svg viewBox=\"0 1 34 10\" class=\"welcome\" aria-hidden=\"true\"><path d=\"M0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM6 7h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM11 2h1v1h-1zM11 3h1v1h-1zM11 4h1v1h-1zM11 5h1v1h-1zM11 6h1v1h-1zM11 7h1v1h-1zM12 8h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM14 5h1v1h-1zM14 6h1v1h-1zM14 7h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM19 6h1v1h-1zM22 6h1v1h-1zM19 7h1v1h-1zM22 7h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM24 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM30 5h1v1h-1zM33 5h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM33 6h1v1h-1zM30 7h1v1h-1zM31 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\".18\"/></svg>"];
 const places = [
   {
@@ -209,8 +211,8 @@ function profile() {
     '<p class="spoken">' +
     ic('Languages') +
     t(
-      'Español nativo · Inglés C2 · Portugués A2 · Japonés N3',
-      'Spanish (native) · English C2 · Portuguese A2 · Japanese N3',
+      'Español nativo · Inglés C2 · Portugués B1 · Japonés N3',
+      'Spanish (native) · English C2 · Portuguese B1 · Japanese N3',
     ) +
     '</p>'
   )
@@ -479,11 +481,20 @@ function workoutsDetail(){
   return workouts().replace(/<small>/, '<span class="tally" aria-hidden="true">'+tally+'</span><small>')
     .replace(/<small>([^<]*min\/km)/, '<span class="track" aria-hidden="true">'+'<i></i>'.repeat(training.km)+'</span><small>$1')
 }
+function profileLoading(kind){
+  const github=kind==='github'
+  const message=github?t('Cargando contribuciones…','Loading contributions…'):t('Cargando juegos…','Loading games…')
+  const shapes=github
+    ? '<span class="heat waitGrid">'+Array.from({length:98},(_,n)=>
+        '<i style="--tick:'+(Math.floor(n/7)+Math.abs(n%7-3))+'"></i>').join('')+'</span>'
+    : ('<span class="waitGame"><span class="gameFrame">'+ic('Gamepad2')+'</span></span>').repeat(3)
+  return '<span class="waitLabel">'+message+'</span><div aria-hidden="true">'+shapes+'</div>'
+}
 function profileView(kind){
   // Keep the profile under the visitor's finger when the response arrives.
   const account=kind==='steam'?link(profileLinks.steam, t('Agregame en Steam','Add me on Steam')):
     link(links.github,ic('Github')+t('Seguime en GitHub','Follow me on GitHub'))
-  return '<div class="profileView" data-account="'+kind+'">'+account+'<div class="activity"></div></div>'
+  return '<div class="profileView" data-account="'+kind+'">'+account+'<div class="activity"></div><div class="profileWait" role="status"></div></div>'
 }
 // Never interpolate a name from a remote profile as markup.
 function printProfile(box,kind,data,previous) {
@@ -597,12 +608,74 @@ function printProfile(box,kind,data,previous) {
   box.replaceChildren(fragment)
   box.dataset.checked=data.checkedAt
 }
-// Share each provider's current response within this page. Leaving a note
-// still stops its timers and request. Reopening never resets the clock.
-const profileCache=new Map()
+// A desk object owns its UI and refresh timers. A visitor can switch
+// objects while a single bounded request finishes for each provider.
+const profileCache=new Map(), profileRequests=new Map(), retryAfter=new Map()
+function requestProfile(kind){
+  if(profileRequests.has(kind))return profileRequests.get(kind)
+  if(retryAfter.get(kind)>Date.now())return Promise.reject(Error('Waiting to retry'))
+  const lifetime=125000
+  const controller=new AbortController()
+  const timeout=setTimeout(()=>controller.abort(),12000)
+  const request=(async()=>{
+    const response=await fetch('/api/'+kind,{signal:controller.signal,cache:'no-store'})
+    if(!response.ok){
+      const seconds=Number(response.headers.get('retry-after'))
+      if(seconds>0 && Number.isFinite(seconds))retryAfter.set(kind,Date.now()+seconds*1000)
+      throw Error()
+    }
+    retryAfter.delete(kind)
+    const data=await response.json()
+    // The visitor's clock can be minutes ahead of the server. Calculate
+    // freshness in server time, then keep a local deadline for this tab.
+    const now=Date.now()
+    const server=Date.parse(response.headers.get('date'))
+    const age=Math.max(0,Number(response.headers.get('age'))||0)*1000
+    const observed=Number.isFinite(server) ? server+age : now
+    const checked=Date.parse(data.checkedAt)
+    let remaining=lifetime-Math.max(0,observed-checked)
+    // Different responses can come from different server caches. Don't
+    // roll activity back or extend its lifetime on a duplicate response.
+    const current=profileCache.get(kind)
+    if(current){
+      // Keep a still-valid complete result when only half of GitHub replies.
+      // Never renew its deadline from the partial response.
+      if(data.unavailable && !current.data.unavailable && current.deadline>now){
+        retryAfter.set(kind,Math.min(current.deadline,now+30000))
+        throw Error('Partial update')
+      }
+      const prior=Date.parse(current.data.checkedAt)
+      if(checked<prior)throw Error()
+      if(checked===prior)remaining=Math.min(remaining,current.deadline-now)
+    }
+    if(!(remaining>0))throw Error()
+    // A cached response may be nearly a minute old already.
+    const delay=data.unavailable?30000:Math.max(30000,Math.min(61000,remaining-12000))
+    const entry={data,deadline:now+remaining,refreshAt:now+delay}
+    profileCache.set(kind,entry)
+    return entry
+  })().finally(()=>{
+    clearTimeout(timeout)
+    profileRequests.delete(kind)
+  })
+  profileRequests.set(kind,request)
+  return request
+}
 function followProfile(box,kind) {
   if(!/^https?:$/.test(location.protocol))return
-  let pending, lastContent, current, expires, refresh
+  let pending, lastContent, current, expires, refresh, hint
+  const wait=box.nextElementSibling
+  const stopWaiting=()=>{
+    clearTimeout(hint)
+    wait.replaceChildren()
+    box.removeAttribute('aria-busy')
+  }
+  const showWaiting=()=>{
+    clearTimeout(hint)
+    hint=setTimeout(()=>{
+      if(pending && !current && box.isConnected)wait.innerHTML=profileLoading(kind)
+    },180)
+  }
   const ctl=new AbortController()
   const fallback=box.previousElementSibling
   const status=document.createElement('small')
@@ -610,7 +683,6 @@ function followProfile(box,kind) {
   status.setAttribute('role','status')
   status.hidden=true
   box.parentElement.append(status)
-  const lifetime=125000
   const revealLink=link=>{
     const tall=link.offsetHeight>box.closest('.noteBody').clientHeight-8
     link.scrollIntoView({block:tall?'start':'nearest',inline:'nearest'})
@@ -652,7 +724,6 @@ function followProfile(box,kind) {
       for(const image of box.querySelectorAll('img[hidden]')) if(image.complete)image.src=image.src
     }
     current=entry
-    profileCache.set(kind,entry)
     armExpiry()
   }
   const discard=(failed=false)=>{
@@ -660,12 +731,13 @@ function followProfile(box,kind) {
     status.hidden=!failed
     if(failed)status.textContent=t('No se pudo actualizar el perfil.','Couldn’t refresh this profile.')
     const restore=keepFocus()
-    profileCache.delete(kind)
+    if(profileCache.get(kind)===current)profileCache.delete(kind)
     lastContent=current=undefined
     box.replaceChildren()
     fallback.querySelector('.calendarChart')?.remove()
     fallback.removeAttribute('aria-describedby')
     delete box.dataset.checked
+    if(pending && !failed)showWaiting()
     restore?.()
   }
   // A slow refresh must not extend the previous response's lifetime.
@@ -682,45 +754,26 @@ function followProfile(box,kind) {
   else profileCache.delete(kind)
   const cancel=()=>{
     clearTimeout(refresh)
-    pending?.abort()
     pending=null
-    box.removeAttribute('aria-busy')
+    stopWaiting()
   }
   const update=async()=>{
     if(document.hidden || pending || !box.isConnected)return
     clearTimeout(refresh)
-    const request=pending=new AbortController()
-    const timeout=setTimeout(()=>request.abort(),12000)
+    const request=pending=requestProfile(kind)
+    if(!current){status.hidden=true;showWaiting()}
     let delay=61000
     box.setAttribute('aria-busy','true')
     armExpiry()
     try{
-      const response=await fetch('/api/'+kind,{signal:request.signal,cache:'no-store'})
-      if(!response.ok)throw Error()
-      const data=await response.json()
+      const entry=await request
       if(!box.isConnected || request!==pending)return
-      // The visitor's clock can be minutes ahead of the server. Calculate
-      // freshness in server time, then keep a local deadline for this tab.
-      const now=Date.now()
-      const server=Date.parse(response.headers.get('date'))
-      const age=Math.max(0,Number(response.headers.get('age'))||0)*1000
-      const observed=Number.isFinite(server) ? server+age : now
-      const checked=Date.parse(data.checkedAt)
-      let remaining=lifetime-Math.max(0,observed-checked)
-      // Different responses can come from different server caches. Don't
-      // roll activity back or extend its lifetime on a duplicate response.
-      if(current){
-        const prior=Date.parse(current.data.checkedAt)
-        if(checked<prior)throw Error()
-        if(checked===prior)remaining=Math.min(remaining,current.deadline-now)
-      }
-      if(!(remaining>0))throw Error()
-      // A cached response may be nearly a minute old already.
-      delay=Math.max(30000,Math.min(61000,remaining-12000))
-      render({data,deadline:now+remaining,refreshAt:now+delay})
+      delay=Math.max(0,entry.refreshAt-Date.now())
+      render(entry)
       status.hidden=true
     }catch{
       if(request!==pending)return
+      if(retryAfter.get(kind)>Date.now())delay=retryAfter.get(kind)-Date.now()
       if(current && current.deadline>Date.now()){
         const checked=Date.parse(current.data.checkedAt)
         current.refreshAt=0
@@ -729,9 +782,8 @@ function followProfile(box,kind) {
         status.textContent=t('Sin actualizar desde las ','Last updated at ')+when
       } else discard(true)
     }finally{
-      clearTimeout(timeout)
       if(request===pending){
-        box.removeAttribute('aria-busy')
+        stopWaiting()
         pending=null
         refresh=setTimeout(update,delay)
       }
@@ -741,6 +793,11 @@ function followProfile(box,kind) {
     if(document.hidden || pending)return
     clearTimeout(refresh)
     const now=Date.now()
+    const latest=profileCache.get(kind)
+    if(latest && latest!==current && latest.deadline>now){
+      render(latest)
+      status.hidden=true
+    }
     if(current && current.deadline>now && current.refreshAt>now)
       refresh=setTimeout(update,current.refreshAt-now)
     else update()
@@ -861,7 +918,8 @@ function createLift(button){
       {opacity:0,transform:'translateX(-18%) rotate(-4deg)'}
     ],{duration:final?830:480,easing:'ease-out'})
     if(final){
-      hit.onfinish=()=>{if(button.isConnected)finishSet(button)}
+      // Switching motion preferences can cancel the last stamp mid-flight.
+      hit.onfinish=hit.oncancel=()=>{if(button.isConnected)finishSet(button)}
     }else descent=now+125
   }
   function update(now){
@@ -1013,6 +1071,7 @@ function foldNote(restore = false, interactive = false) {
     // Expanding the desk can put the just-closed object beyond the
     // zoomed viewport. Touch focus doesn't trigger :focus-visible.
     positionPins(restore ? previous : null)
+    rememberCamera()
     slideModel(from,270)
   }
   if (restore && previous.isConnected) {
@@ -1127,11 +1186,19 @@ function stepNote(by, control) {
     ],{duration:210,easing:'ease-out'})
   }
 }
+// Browser pinch zoom and the scene's own magnifier are independent.
+// A finger moving across an enlarged page should pan it, not switch notes.
+const pageZoomed = () => window.visualViewport?.scale > 1.01
+function syncPageZoom() {
+  document.documentElement.classList.toggle('pageZoomed',pageZoomed())
+}
+window.visualViewport?.addEventListener('resize',syncPageZoom)
+syncPageZoom()
 let noteSwipe = null
 noteBox.addEventListener('touchstart', e => {
   noteSwipe = null
   // Swiping a cover changes notes. Leave the controls to their own taps.
-  if (e.touches.length !== 1 || !noteBox.classList.contains('docked') ||
+  if (pageZoomed() || e.touches.length !== 1 || !noteBox.classList.contains('docked') ||
       e.target.closest('button,input,summary')) return
   const {clientX:x, clientY:y} = e.touches[0]
   if (x > 24 && x < innerWidth-24) noteSwipe = {x,y}
@@ -1140,7 +1207,7 @@ noteBox.addEventListener('touchcancel', () => { noteSwipe = null }, {passive:tru
 noteBox.addEventListener('touchend', e => {
   const start = noteSwipe
   noteSwipe = null
-  if (!start || e.touches.length) return
+  if (!start || e.touches.length || pageZoomed()) return
   const dx = e.changedTouches[0].clientX - start.x
   const dy = e.changedTouches[0].clientY - start.y
   if (Math.abs(dx) > Math.max(48, Math.abs(dy)*2)) stepNote(dx < 0 ? 1 : -1)
@@ -1175,6 +1242,7 @@ function revealNote(source, key, title, body) {
     updateLens()
     positionPins()
     placeNote()
+    if (!sceneTransition) rememberCamera()
   } else {
     source.after(noteBox)
   }
@@ -1219,6 +1287,7 @@ function snapshot(key) {
   if (!nominal.matches && walk?.endsWith('.mp4')) {
     return '<div class="snapshot walkthrough">' +
       '<video muted playsinline disablepictureinpicture preload="auto" aria-hidden="true" poster="'+ A[key+'Start'] +'" src="'+walk+'"></video>' +
+      '<span class="walkWait" role="status"></span>' +
       '<button type="button"></button></div>'
   }
   const alt = key === 'album' ? 'American Idiot · Green Day' : key === 'teppan' ? t('Mi compu junto a la ventana','My laptop by the window') : ''
@@ -1236,6 +1305,29 @@ function startWalkthrough() {
   if (!frame) return
   const video = frame.querySelector('video')
   const toggle = frame.querySelector('button')
+  const status = frame.querySelector('.walkWait')
+  let waitTimer
+  const clearWait = () => {
+    clearTimeout(waitTimer)
+    waitTimer = undefined
+    status.textContent = ''
+  }
+  // A slow download can still have enough buffered frames to keep playing.
+  // Only show the hint when playback itself has to wait.
+  const waitForVideo = () => {
+    if (waitTimer !== undefined || video.paused || video.ended) return
+    waitTimer = setTimeout(() => {
+      if (frame.isConnected && !video.paused && !video.ended && !video.error) {
+        // Keep the poster on screen right up to the first frame, without
+        // replaying the entrance fade when playback finally catches up.
+        if (!frame.classList.contains('ready')) frame.classList.add('showPoster')
+        status.textContent = t('Cargando video…', 'Loading video…')
+      }
+    }, 500)
+  }
+  video.addEventListener('waiting', waitForVideo)
+  for (const event of ['playing','pause','ended','error','emptied','abort'])
+    video.addEventListener(event, clearWait)
   // Start decoding during the panel entrance. Only reveal a composited frame.
   const reveal=()=>frame.classList.add('ready')
   if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(reveal)
@@ -1249,10 +1341,13 @@ function startWalkthrough() {
     frame.classList.toggle('playing', !video.paused)
     frame.classList.toggle('ended', video.ended)
   }
-  const play = () => video.play().catch(() => {
-    // Low power mode can require a deliberate tap to start playback.
-    if (frame.isConnected) {reveal();sync()}
-  })
+  const play = () => {
+    video.play().catch(() => {
+      // Low power mode can require a deliberate tap to start playback.
+      if (frame.isConnected && video.paused) {clearWait();reveal();sync()}
+    })
+    waitForVideo()
+  }
   video.muted = true
   for (const event of ['play','pause','ended']) video.addEventListener(event,sync)
   frame.addEventListener('click', () => {
@@ -1678,6 +1773,13 @@ MINI['day-me1'] = OFFICE_DAY_PREVIEW
 // Let tiny, complete versions of the actual renders stand in until the full
 // frame is decoded. A late request must never undo a rotation or a new scene.
 const warming = new Set()
+// Use actual image latency on browsers without Network Information.
+let slowFramesUntil = 0
+function trackFrame(start){
+  const now=performance.now()
+  if(now-start>140)slowFramesUntil=now+30000
+}
+const limitFrames = () => navigator.connection?.saveData || performance.now()<slowFramesUntil
 const previewsByKey = { ...MINI }
 // A browser can discard an image between preloading and displaying it.
 // Keep the inline version available even after the first successful visit.
@@ -1693,9 +1795,11 @@ function sceneSource(key) {
   if (!warming.has(key)) {
     warming.add(key)
     const full = new Image()
+    const start = performance.now()
     if (active >= 0) full.fetchPriority = 'high'
     full.src = A[key]
     full.decode().then(() => {
+      trackFrame(start)
       delete MINI[key]
       document.querySelectorAll('.world').forEach(pic => {
         if (pic.getAttribute('src') === preview) pic.src = A[key]
@@ -1888,9 +1992,10 @@ function header() {
   showCredit(false)
   document.documentElement.lang = t('es-AR', 'en')
   $('#brand').setAttribute('aria-label', t('Leandro Trabucco · Inicio', 'Leandro Trabucco · Home'))
+  $('#brand').setAttribute('aria-describedby','role')
   $('#role').innerHTML =
     t('Desarrollador full stack y QA', 'Full-stack developer & QA') +
-    '<span class="founder">' +
+    ' <span class="founder">' +
     t('Cofundador de JLRT', 'JLRT co-founder') +
     '</span>'
   $('#nav').innerHTML =
@@ -2180,11 +2285,13 @@ function closePreview() {
 let pendingBack
 window.addEventListener('popstate', () => {
   dismissing = false
-  const target = pendingBack
+  const target = pendingBack?.target
+  const generalContact = pendingBack?.generalContact
   pendingBack = null
   // Stored entries belong to this tab. A manually pasted URL still chooses its language.
   if (target) {
     if (currentRoute() !== target) writeRoute(target, true)
+    if (generalContact && history.state?.inquiry != null) saveGallery({inquiry:null})
   } else if (history.state) {
     const path = fromPagePath(currentRoute())
     const localized = lang ? path.replace('#', '#en/').replace(/\/explorar(?=\/|$)/, '/explore') : path
@@ -2775,12 +2882,14 @@ function decodeFrame(j, speculative = false) {
   }
   const pic = new Image()
   pic.decoding = 'async'
+  const started = performance.now()
   pic.src = A[frameKey(places[active], j)]
   const request = { ready: false, pic, speculative }
   request.done = pic
     .decode()
     .then(
       () => {
+        trackFrame(started)
         request.ready = true
         return true
       },
@@ -2838,9 +2947,10 @@ function loadRing(j = 0) {
     if (!keep.has(index) && (item.ready || item.speculative)) dropFrame(index, item)
   }
   const next = entering ? [mod(j - Math.sign(places[active].coverTurn))] : [mod(j - 1), mod(j + 1)]
-  for (const side of next) if (side) decodeFrame(side, true)
+  if (!navigator.connection?.saveData)
+    for (const side of next) if (side) decodeFrame(side, true)
 }
-function frame(f, refresh = false, saveTurn = false) {
+function frame(f, refresh = false, saveTurn = false, intermediate = false) {
   if (active < 0 || part >= 0) return
   clearTimeout(ringTimer)
   offset = f
@@ -2881,6 +2991,7 @@ function frame(f, refresh = false, saveTurn = false) {
     // Only a successfully displayed destination should survive immediate Back.
     if (saveTurn && big && !gesture && currentRoute() === exploreAddress()) rememberCamera()
     if (noteSource && big) placeNote()
+    if (intermediate) return
     // Skip the first pair of neighbours when passing through rooms.
     // A deliberate turn still requests its target immediately.
     if (big && !j && !loaded.size && !document.hidden) {
@@ -2938,6 +3049,15 @@ function spin(steps, kind = 'step') {
   const entry = kind === 'entry'
   entering = entry
   turnTarget = kind === 'step' ? to : null
+  // A cold intermediate frame would arrive after the next angle. Show the
+  // warm neighbour immediately and give the final angle the first request.
+  if (kind === 'step' && !nominal.matches && limitFrames() && Math.abs(to-from)>1) {
+    const near = mod(shown+Math.sign(to-from))
+    if (near!==mod(to) && loaded.get(near)?.ready) frame(near,false,false,true)
+    turnTarget = null
+    frame(to,false,true)
+    return
+  }
   if (nominal.matches || from === to) {
     entering = false
     turnTarget = null
@@ -3497,10 +3617,10 @@ function fromPagePath(hash) {
     .replace(/^#experiencia\/japon(?=\/|$)/, '#experiencia/hoteleria')
     .replace('/explore/', '/explorar/').replace(/\/explore$/, '/explorar')
 }
-function backInLanguage(target) {
+function backInLanguage(target, generalContact = false) {
   // A previous entry can change in place (for example, switching
   // experience tabs before going Forward). Honor the visible return label.
-  pendingBack = target
+  pendingBack = {target,generalContact}
   history.back()
 }
 function projectReturn() {
@@ -3526,12 +3646,18 @@ function returnToOverview() {
 function leaveProject() {
   const dest = projectReturn()
   if (dest.reuse) return backInLanguage(dest.url)
-  writeRoute(address(1),true)
+  // After closing a lightbox, replacing its parent would leave an orphan
+  // on Forward. Keep the direct case as the previous entry instead.
+  writeRoute(address(1),history.state?.slide == null)
   layout(1,-1)
 }
 function visit(id, project = -1, slow = false, keepExploring = false) {
   if (active === id && big && project < 0 && !stationFromWork()) {
     closeMenu()
+    if (id === 5 && fromPage() === fromPagePath(address(5))) {
+      rememberCamera()
+      return backInLanguage(address(5),true)
+    }
     if (id !== 4) return zoom()
     foldNote(false,true)
     scene.querySelector('.model')?.focus({preventScroll:true})
@@ -3711,14 +3837,14 @@ letter.addEventListener('pointerdown', e => {
 // Once magnified, leave horizontal swipes to native image panning.
 let swipeOrigin = null
 letter.addEventListener('touchstart', e => {
-  swipeOrigin = e.touches.length === 1 && e.target.closest('.shot:not(.magnified) .photoScroll')
+  swipeOrigin = !pageZoomed() && e.touches.length === 1 && e.target.closest('.shot:not(.magnified) .photoScroll')
     ? e.touches[0] : null
 }, { passive: true })
 letter.addEventListener('touchcancel', () => { swipeOrigin = null })
 letter.addEventListener('touchend', e => {
   const start = swipeOrigin
   swipeOrigin = null
-  if (!start || e.touches.length || !letter.open || letter.classList.contains('magnified')) return
+  if (!start || e.touches.length || pageZoomed() || !letter.open || letter.classList.contains('magnified')) return
   const end = e.changedTouches[0]
   const dx = end.clientX - start.clientX
   if (Math.abs(dx) > Math.max(45, Math.abs(end.clientY - start.clientY) * 1.5))
@@ -4058,6 +4184,7 @@ scene.addEventListener('pointerdown', (e) => {
     return
   }
   blockPinClick = false
+  if (e.pointerType === 'touch' && pageZoomed()) return
   if (!big || !e.isPrimary || e.button !== 0 || !e.target.closest('.model')) return
   holdFrame()
   gesture = {

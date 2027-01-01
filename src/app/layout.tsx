@@ -46,13 +46,6 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Leandro Trabucco", url: SITE_URL }],
   creator: "Leandro Trabucco",
-  alternates: {
-    canonical: "/",
-    languages: {
-      "en-US": "/",
-      "es-AR": "/",
-    },
-  },
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -68,10 +61,6 @@ export const metadata: Metadata = {
     title,
     description,
     images: [{ url: shareImage.url, alt: shareImage.alt }],
-  },
-  robots: {
-    index: true,
-    follow: true,
   },
 };
 

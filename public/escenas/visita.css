@@ -3421,10 +3421,10 @@ dialog.objectNote {
 #panel .product:last-child {
   border-bottom: 0;
 }
-#panel .product > svg {
-  color: var(--muted);
-  margin-right: 6px;
-}
+#panel .product > svg {color:var(--muted)}
+#panel .product .logo {margin-inline-end:6px}
+#panel .product:hover {text-decoration:none}
+#panel .logo[data-logo=ct] {background:#000}
 #panel .interest > svg:last-child,
 #panel .tactics summary > svg:last-child {
   margin-right: 4px;
@@ -3485,6 +3485,7 @@ dialog.objectNote {
   #panel .product {
     gap: 10px;
   }
+  #panel .product .logo {margin-inline-end:0}
   #panel .product > svg {
     margin-right: 3px;
   }
@@ -3735,6 +3736,7 @@ body:has(#detail.big).open #nav #menu {
 }
 #annotation .walkthrough {
   position:relative;
+  container-type:inline-size;
   cursor:pointer;
   touch-action:pan-y pinch-zoom;
 }
@@ -3745,9 +3747,33 @@ body:has(#detail.big).open #nav #menu {
   aspect-ratio:792/544;
   object-fit:cover;
 }
-#annotation .walkthrough:not(.ready) video {opacity:0}
+#annotation .walkthrough:not(.ready,.showPoster) video {opacity:0}
+#annotation .walkWait {
+  position:absolute;bottom:8px;left:9px;pointer-events:none;
+  font-size:.88em;font-weight:650;color:var(--cream);
+}
+#annotation .walkWait:not(:empty) {
+  display:flex;gap:.75em;align-items:center;padding:.45em 1em;
+  background:#08111fed;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);
+}
+#annotation .walkWait:not(:empty)::before {
+  content:"";width:.5em;height:.5em;margin-inline:.65em;
+  background:var(--accent);transform:skewX(-12deg);
+  box-shadow:-.7em 0 #926c39,.7em 0 #926c39;
+}
+@container (max-width:230px) {
+  #annotation .walkWait:not(:empty) {
+    top:4px;bottom:auto;left:4px;padding:.35em .65em;font-size:12px;line-height:1.2
+  }
+}
 @media(prefers-reduced-motion:no-preference) {
-  #annotation .walkthrough.ready video {animation:walkIn .13s ease-out}
+  #annotation .walkWait:not(:empty)::before {animation:bufferTiles .95s ease-in-out infinite}
+  @keyframes bufferTiles {
+    0%,100% {background:#926c39;box-shadow:-.7em 0 var(--accent),.7em 0 #926c39}
+    65% {background:#926c39;box-shadow:-.7em 0 #926c39,.7em 0 var(--accent)}
+    32% {background:var(--accent);box-shadow:-.7em 0 #926c39,.7em 0 #926c39}
+  }
+  #annotation .walkthrough.ready:not(.showPoster) video {animation:walkIn .13s ease-out}
   @keyframes walkIn {from {opacity:0}}
 }
 #annotation .walkthrough button {
@@ -3788,9 +3814,8 @@ body:has(#detail.big).open #nav #menu {
   height:auto;
   color:var(--accent);
 }
-#annotation .walkthrough.playing button:not(:focus-visible) {opacity:0}
-@media (hover:hover) {
-  #annotation .walkthrough.playing:hover button:not(:focus-visible) {opacity:1}
+@media (hover:hover) and (pointer:fine) {
+  #annotation .walkthrough.playing:not(:hover):has(.walkWait:empty) button:not(:focus-visible) {opacity:0}
 }
 #annotation.fieldNote:is(.item-place, .item-album, .item-pad) {
   width: min(274px, calc(100% - 8px));
@@ -3924,6 +3949,13 @@ body:has(#detail.big).open #nav #menu {
   width: min(380px, 100%);
   align-self: center;
   touch-action: pan-y pinch-zoom;
+}
+.pageZoomed :is(#detail.big #scene .model, #letter .photoScroll, #annotation.docked, #annotation .walkthrough) {
+  touch-action:auto;
+}
+.pageZoomed #letter, .pageZoomed #letter .photoScroll {overscroll-behavior:auto}
+@media (forced-colors:active) {
+  #home .pick:focus-visible .cap b {outline:3px solid Highlight;outline-offset:4px}
 }
 #annotation.docked:has(.snapshot) .snapshot {
   width: 39%;
@@ -4252,11 +4284,45 @@ body:has(#detail.big).open #nav #menu {
 #detail.big #studio:has(.docked) .noteBody {padding:2px 8px 4px 2px}
 #detail.big #studio:has(.docked) .snapshot {margin-bottom:11px}
 #detail.big #studio:has(.docked) .item-album .snapshot {max-height:38svh;object-fit:contain;object-position:left}
-#studio .profileView .activity:empty[aria-busy=true]::before {
- content:'';display:block;height:3px;margin:0 0 1em;
- background:linear-gradient(90deg,#42546e, var(--accent), #42546e) 50%/200% 100%;animation:loadingProfile 1s infinite alternate;
+/* The temporary frames share the layout of the live profile. */
+.profileWait .waitLabel {display:block;color:var(--cream);font-weight:625;margin:.6em 0 .8em}
+#annotation .heat.waitGrid {animation:none}
+#annotation .profileView .calendarChart .heat {animation-delay:0s;animation-duration:.32s}
+#annotation [data-account=github] .waitLabel {
+  display:flex;align-items:center;min-height:calc(1.18 * clamp(18px,min(8.3cqi,4.5svh),34px) + 1.15em);margin:0
 }
-@keyframes loadingProfile {from{background-position:0%}to{background-position:100%}}
+.profileWait .waitGame {
+  display:flex;align-items:center;gap:1em;padding:.68em 0;border-bottom:1px solid var(--rule)
+}
+#annotation .profileWait .waitGame .gameFrame {
+  display:grid;place-items:center;aspect-ratio:184/69;max-width:140px;
+  color:#8497af;background:#1c2c44;border-color:#344965;--edge:currentColor
+}
+.profileWait .gameFrame svg {width:26%;height:auto}
+.profileWait .waitGame::after {
+  content:"";width:40%;height:1.58em;transform:skew(-10deg);
+  background:linear-gradient(#30435d 0 0) top left/100% 42% no-repeat,
+             linear-gradient(#25364c 0 0) bottom left/45% 28% no-repeat
+}
+.profileWait .waitGame:nth-child(2)::after {width:31%}
+.profileWait .waitGame:nth-child(3)::after {width:36%}
+@media(prefers-reduced-motion:no-preference) {
+  .profileWait:not(:empty) {animation:profileIn .15s ease-out}
+  .waitGrid i {animation:tileGlow 1.85s calc(var(--tick)*.085s - .24s) infinite}
+  .waitGame .gameFrame {animation:padGlow 1.8s ease-in-out infinite}
+  .waitGame:nth-child(2) .gameFrame {animation-delay:.38s}
+  .waitGame:nth-child(3) .gameFrame {animation-delay:.76s}
+  @keyframes profileIn {from{opacity:0}}
+  @keyframes tileGlow {
+    0%,28%,100% {background:#273649}
+    5% {background:var(--accent)}
+    15% {background:#88613a}
+  }
+  @keyframes padGlow {
+    0%,50%,100% {color:#8497af}
+    18% {color:var(--accent);transform:translateY(-2px)}
+  }
+}
 .profileView {container:profile / inline-size;padding-inline:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .profileView .feature {display:block;font-size:clamp(24px,2.7vw,42px);letter-spacing:-.04em;font-weight:725;color:var(--cream);line-height:1.18}
 .profileView .overline {display:block;font-size:.92em;color:var(--muted);margin-bottom:4px}
@@ -4348,7 +4414,6 @@ body.open #lines{mask-image:linear-gradient(to right,black,black 35%,#0003 65%,#
  #detail.big #studio:has(.docked) #annotation {padding-top:6px}
  #detail.big #studio:has(.docked) #annotation [data-act=fold] {top:1px}
 }
-@media(prefers-reduced-motion:reduce) {.activity:empty::before{animation:none!important}}
 /* Brand artwork owns the corners. */
 #panel .logo[data-logo=logo2],#panel .logo[data-logo=wagon],#panel .logo[data-logo=logo3],#panel .logo[data-logo=logo1] {background:transparent}
 #panel .logo[data-logo=wagon] img {width:100%;height:100%;transform:scale(1.035)}
@@ -4623,6 +4688,7 @@ body.open #lines{mask-image:linear-gradient(to right,black,black 35%,#0003 65%,#
     gap:8px;padding:3px 0
   }
   #panel .product .logo {
+    margin-inline-end:0;
     width:clamp(34px,calc(10svh + 2px),46px);
     height:clamp(34px,calc(10svh + 2px),46px)
   }
@@ -5376,7 +5442,7 @@ body.open {--foot:0px;--stage:max(540px,calc(var(--safe-height) - var(--head)))}
 @media(min-width:550px) and (max-width:675px) and (max-height:520px){
   #detail.big #studio:has(:is(.item-mate,.item-straps,.item-album,.item-insects).docked) {grid-template-columns:minmax(0,1fr) 43%}
   #detail.big #studio:has(:is(.item-mate,.item-straps,.item-album,.item-insects).docked) #scene .loc {display:none}
-  #detail.big #studio:has(:is(.item-mate,.item-straps,.item-album,.item-insects).docked) #scene .model {width:min(var(--framing),calc((100cqh - 2px)*1.45588))}
+  #detail.big #studio:has(:is(.item-mate,.item-straps,.item-album,.item-insects).docked) #scene .model {width:min(var(--framing,146cqw),calc((100cqh - 2px)*1.45588))}
 }
 @media(min-width:550px) and (max-width:800px) and (max-height:520px){
   #detail.big #studio:has(:is(.item-place,.item-mate,.item-straps,.item-album,.item-insects).docked) #tools .controls :is(output,i) {display:none}
@@ -5758,7 +5824,8 @@ body.open {--foot:0px;--stage:max(540px,calc(var(--safe-height) - var(--head)))}
 #plain a {color:var(--accent); text-decoration:underline; text-underline-offset:3px}
 #plain ~ #wrap {display:none}
 @media (scripting: enabled) {
-  #plain {animation: showTextFallback 0s 1s backwards}
+  /* This is a zero-motion visibility delay. Keep it for reduced motion too. */
+  #plain {animation: showTextFallback 0s 1s backwards !important}
   @keyframes showTextFallback {from {visibility:hidden}}
 }
 
