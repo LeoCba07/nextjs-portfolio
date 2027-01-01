@@ -12,7 +12,7 @@ I’ve worked at a gas station in Argentina, at hotels and restaurants in Japan,
 
 [About me](https://leandrotrabucco.me/en/about) · [Projects](https://leandrotrabucco.me/en/projects) · [Experience](https://leandrotrabucco.me/en/experience) · [Education](https://leandrotrabucco.me/en/education) · [Hobbies](https://leandrotrabucco.me/en/hobbies) · [Contact](https://leandrotrabucco.me/en/contact)
 
-At YPF, the sound of the morning train meant I was almost done with my shift. You can see it go by in [the station scene](https://leandrotrabucco.me/en/about#explore/tren). In [my office](https://leandrotrabucco.me/en/hobbies), the controller shows what I’ve been playing, the monitor opens my GitHub activity and the books open my reading list.
+At YPF, the sound of the morning train meant I was almost done with my shift. You can see it go by in [the station scene](https://leandrotrabucco.me/en/about#explore/tren). In [my office](https://leandrotrabucco.me/en/hobbies), the [controller](https://leandrotrabucco.me/en/hobbies#explore/steam) shows what I’ve been playing, the [monitor](https://leandrotrabucco.me/en/hobbies#explore/github) opens my GitHub activity and the books open my reading list.
 
 | [YPF · About me](public/images/projects/portfolio-2.png) | [Café Med · Projects](public/images/projects/portfolio-3.png) | [My desk · Bookshelf](public/images/projects/portfolio-4.png) |
 | --- | --- | --- |
@@ -47,6 +47,7 @@ Open [localhost:3000](http://localhost:3000). Select **Explore** to rotate a roo
 On a phone, **Back** and **Sections** stay within reach as you scroll. Look for them at the bottom in portrait or in the header in the two-column landscape view. Tap **Sections** to switch places. Tap **Explore** or the room itself to look around. **Hobbies** opens directly at the desk. Tap a diamond for a detail, then swipe across it or use the arrows beside its title to see another one.
 
 - With the local server running, use `npm run check:portfolio` in a second terminal. It checks the sitemap, localized pages, navigation, camera controls, mobile gestures, the gallery and day/night transitions in both languages. Profile tests use simulated responses. Set `PORTFOLIO_LOCAL_PORT` if you changed the port.
+- For a check that never launches a browser, run `npm run check:portfolio -- --http-only` against the local server. It checks the localized HTML, project links, metadata, sitemap, error page and intro artwork.
 - `npm run lint` and `npm run build` check the code and create a production build.
 - `npm run export:portfolio` recreates the README screenshots, share card and LinkedIn artwork from the checked-in scenes.
 - `npm run export:phone-decks` renders the four project previews in phone and browser frames.

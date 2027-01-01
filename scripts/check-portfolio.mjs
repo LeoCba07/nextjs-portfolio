@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import puppeteer from 'puppeteer'
 import { pages } from '../src/portfolio/pages.mjs'
+import { projects } from '../src/portfolio/projects.mjs'
 
 function expectedURL(hash) {
   const key = hash.replace(/^en\//, '')
@@ -45,10 +45,29 @@ async function checkIndex() {
     }
     const fallback = html.match(/<article id="plain">([\s\S]+?)<\/article>/)?.[1] || ''
     for (const other of pages) assert.ok(fallback.includes('href="' + other.paths[Number(en)] + '"'), path)
+    const project = projects.find(p => page.key === 'proyectos/' + p.slug)
+    for (const url of [project?.site, project?.extra?.[1]].filter(Boolean))
+      assert.ok(fallback.includes('href="' + url.replaceAll('&','&amp;') + '"'), path)
   }
-  assert.equal((await fetch(base + 'en/projects/no-such-project')).status, 404)
+  const missing = await fetch(base + 'en/projects/no-such-project')
+  assert.equal(missing.status,404)
+  const recovery = await missing.text()
+  assert.match(recovery, /name="robots" content="noindex/)
+  assert.doesNotMatch(recovery, /rel="canonical"/)
+  for (const lang of ['es','en']) assert.ok(recovery.includes('href="/'+lang+'"'))
+  const data = await get('/escenas/datos.js')
+  const outlines = [...data.matchAll(/"(\/escenas\/a\/outline-\w+\.webp)"/g)]
+  assert.equal(outlines.length,6)
+  for (const [,path] of outlines) {
+    const asset = await fetch(new URL(path,base))
+    assert.equal(asset.status,200,path)
+    assert.equal(Buffer.from(await asset.arrayBuffer()).toString('ascii',8,12),'WEBP',path)
+  }
+  console.log('Passed', paths.length, 'localized pages and entry points, fallback links, sitemap, metadata, 404 and intro assets.')
 }
 await checkIndex()
+if (process.argv.includes('--http-only')) process.exit(0)
+const { default: puppeteer } = await import('puppeteer')
 // Exercise history restores even when the phone has evicted the previous page.
 const browser = await puppeteer.launch({ headless: true, args: ['--disable-back-forward-cache'] })
 const errors = []
@@ -63,11 +82,13 @@ try {
   let failedFrame = ''
   let blocked = 0
   let profileRequests
+  let holdVideo = false
   page.on('request', r => {
     if (profileRequests && r.url().startsWith(base + 'api/')) {
       profileRequests.push(r)
       return
     }
+    if (holdVideo && r.url().endsWith('.mp4')) return
     if (failedFrame && r.url().endsWith('/' + failedFrame)) {
       blocked++
       return r.abort()
@@ -217,6 +238,8 @@ try {
 
   for (const lang of ['', 'en/']) {
     const explore = lang ? '/explore/' : '/explorar/'
+    await open(lang + 'hobbies' + explore + 'gym', 568, 256)
+    await checkCamera('Short landscape training ' + lang)
     for (const [width,height] of [[1470,780],[1024,768],[912,540],[768,1024],[390,844],[320,720]]) {
       await open(lang + 'hobbies', width, height)
       const separate = await page.evaluate(() => {
@@ -677,6 +700,9 @@ try {
   }
   const initial = upcoming('github')
   await open('en/hobbies/explore/github', 390, 844)
+  await page.waitForSelector('.waitGrid')
+  assert.equal(await page.$eval('.profileWait', el => el.innerText.trim()), 'Loading contributions…')
+  assert.equal(await page.$eval('.profileWait', el => el.getAnimations({subtree:true}).length),0)
   const profile = '.profileView > a'
   const profilePoint = await page.$eval(profile, el => {
     const r = el.getBoundingClientRect()
@@ -689,12 +715,16 @@ try {
     commit:{repo:'local/sample',title:'Newer commit',additions:18,deletions:2,url:base}
   }
   await reply(initial, activity)
+  assert.equal(await page.$('.waitLabel'),null)
   assert.ok(await page.$eval(profile, (el, [x, y]) => el.contains(document.elementFromPoint(x,y)), profilePoint),
     'The profile moved out from under the finger while loading')
   assert.ok(await page.$eval('.item-monitor .noteBody', el => el.scrollHeight <= el.clientHeight + 1))
   const chart = await page.$('.heat')
   const refresh = upcoming('github')
   await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await refresh
+  assert.ok(await page.$('.activity[aria-busy]'))
+  assert.equal(await page.$('.waitGrid'),null)
   await reply(refresh, {...activity, checkedAt:new Date(checked-42000).toISOString(),
     commit:{...activity.commit,title:'Old commit'}})
   assert.equal(await page.$eval('.lastPush > span', el => el.textContent), 'Newer commit')
@@ -731,7 +761,17 @@ try {
   }), 'Changing coffee opened a nested scroll area')
   await page.tap('[data-act=nextNote]')
   await at('en/hobbies/explore/steam')
+  await page.waitForSelector('.waitGame')
+  // Leaving while Steam is still pending must not discard the response
+  // or start a second request when we return.
+  await page.tap('[data-act=prevNote]')
+  await at('en/hobbies/explore/mate-y-cafe')
+  await page.tap('[data-act=nextNote]')
+  await at('en/hobbies/explore/steam')
+  await page.waitForSelector('.waitGame')
+  assert.equal(profileRequests.length, 3)
   await reply(controller, {recent:[{name:'Test',hours:'12.5'}],checkedAt:new Date().toISOString()})
+  assert.equal(await page.$('.waitGame'),null)
   await page.tap('[data-act=prevNote]')
   await at('en/hobbies/explore/mate-y-cafe')
   await page.tap('[data-act=nextNote]')
@@ -928,6 +968,21 @@ try {
     const v = document.querySelector('#annotation video')
     return v?.closest('.walkthrough.ready') && v.muted && v.playsInline && v.videoWidth && v.currentTime > 0 && !v.paused
   })
+  // Simulate a slow connection without relying on an external video service.
+  holdVideo = true
+  const held = page.waitForRequest(r => r.url().endsWith('/recep1Motion.mp4'))
+  await open('en/contacto/explore/bell-desk',390,844)
+  const videoRequest = await held
+  await page.waitForSelector('.walkWait:not(:empty)')
+  assert.equal(await page.$eval('.walkWait', el => el.textContent), 'Loading video…')
+  await page.tap('.walkthrough button')
+  await page.waitForSelector('.walkWait:empty')
+  await page.tap('.walkthrough button')
+  await page.waitForSelector('.walkWait:not(:empty)')
+  holdVideo = false
+  await videoRequest.continue()
+  await playing()
+  assert.equal(await page.$('.walkWait:not(:empty)'),null)
   for (const [path, file, w, h] of [
     ['contacto/explorar/bell-desk','recep1',390,844],
     ['contacto/explorar/aibo','aibo',390,844],
@@ -993,6 +1048,37 @@ try {
     await at('contacto/explorar/' + destination)
     await playing()
   }
+  // Native pinch zoom changes the visual viewport, unlike the scene controls.
+  // Verify a pan actually moves it, as well as keeping the selection intact.
+  await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}])
+  await page.setViewport({width:375,height:667,isMobile:true,hasTouch:true})
+  const pinch = await page.createCDPSession()
+  for (const [path,y] of [['es/proyectos/calibrar',307],['es/hobbies#explorar/libros',354],['es/hobbies',240]]) {
+    await page.goto('about:blank')
+    await page.goto(base+path)
+    await page.waitForSelector('#nav .language')
+    if (path.includes('calibrar')) await page.tap('[data-shot]')
+    await settle()
+    const selection = () => page.evaluate(() => [
+      location.href, document.querySelector('dialog[open] .nums')?.textContent,
+      history.state?.camera?.angle || 0
+    ])
+    const before = await selection()
+    await pinch.send('Emulation.setPageScaleFactor',{pageScaleFactor:1.75})
+    await page.waitForSelector('html.pageZoomed')
+    await settle()
+    const pan = await page.touchscreen.touchStart(180,y)
+    for (let step=1;step<=8;step++) await pan.move(180-step*15,y)
+    await pan.end()
+    await page.waitForFunction(() => visualViewport.offsetLeft>15)
+    assert.deepEqual(await selection(),before,'Pinch zoom pan changed the selection on '+path)
+    await pinch.send('Emulation.setPageScaleFactor',{pageScaleFactor:1})
+  }
+  await pinch.detach()
+  // Losing only the scene manifest must leave the text page usable.
+  failedFrame = 'datos.js'
+  await page.goto(base + 'es/contacto')
+  await page.waitForSelector('#plain a[href^="mailto:"]',{visible:true})
   assert.deepEqual(errors, [])
   console.log('Passed', views, 'local views plus touch, focus, gallery, inquiry, profile, history, walkthrough and day/night checks.')
 } finally {
